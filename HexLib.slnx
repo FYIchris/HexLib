@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/HexLib.Core/HexLib.Core.csproj" />
+  <Project Path="src/HexLib.Demo/HexLib.Demo.csproj" />
+</Solution>

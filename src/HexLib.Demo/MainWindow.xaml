@@ -1,0 +1,29 @@
+﻿<Window x:Class="HexLib.Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:HexLib.Demo"
+        mc:Ignorable="d"
+        xmlns:controls="clr-namespace:HexLib.Demo.Controls"
+        Title="HexGrid demo" Height="545" Width="900">
+    
+    <TabControl>
+        
+        <TabItem Header="HexGrid">
+            <Border ClipToBounds="True">
+                <controls:HexGridControl DataContext="{Binding HexGridVm}"/>
+            </Border>
+        </TabItem>
+
+        <TabItem Header="HexMap">
+            <Border ClipToBounds="True">
+                <controls:HexMapControl DataContext="{Binding HexMapVm}"/>
+            </Border>
+        </TabItem>
+
+        <!--HexBlob-->
+        
+    </TabControl>
+    
+</Window>

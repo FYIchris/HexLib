@@ -1,4 +1,4 @@
-# HexGrid
+# HexLib
 
 A lightweight C# library for working with hexagonal grids using cube coordinates. Includes algorithms for line drawing, ranges, and shapes, with an optional WPF demo project.
 

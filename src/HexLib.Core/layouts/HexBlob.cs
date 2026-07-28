@@ -52,12 +52,17 @@ namespace HexLib.Core
         {
             if (!WithinBounds(hex.Coordinates))
             {
+                if (BoundarySize.X == 0 || BoundarySize.Y == 0)
+                {
+                    Boundary = GetHexBoundary(hex);
+                    return;
+                }
                 var loc = GetHexLocation(hex);
-                PointD origin = new(Math.Min(Boundary.Origin.X, loc.X), 
-                                    Math.Min(Boundary.Origin.Y, loc.Y));
-                PointD size = new(Math.Max(Boundary.Size.X, loc.X + origin.X),
-                                  Math.Max(Boundary.Size.Y, loc.Y + origin.Y));
-                Boundary = new(size,origin);
+                PointD origin = new(Math.Min(Boundary.Origin.X, loc.X - HexWidth / 2), 
+                                    Math.Min(Boundary.Origin.Y, loc.Y - HexHeight / 2));
+                PointD size = new(Math.Max(Boundary.Size.X, (loc.X + HexWidth / 2) - origin.X),
+                                  Math.Max(Boundary.Size.Y, (loc.Y + HexHeight / 2) - origin.Y));                
+                Boundary = new(origin, size + (BoundaryOrigin - origin));
             }
         }
 

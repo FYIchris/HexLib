@@ -22,8 +22,12 @@
             </Border>
         </TabItem>
 
-        <!--HexBlob-->
-        
+        <TabItem Header="HexBlob">
+            <Border ClipToBounds="True">
+                <controls:HexBlobControl DataContext="{Binding HexBlobVm}"/>
+            </Border>
+        </TabItem>
+
     </TabControl>
     
 </Window>

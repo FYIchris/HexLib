@@ -230,7 +230,7 @@ namespace HexLib.Core
         } //TODO
         private HexCoordinates _hexOrigin;
 
-        /// <summary>Describes the overall size and location of the layout, in points.</summary>
+        /// <summary>Describes ....</summary>
         /// <remarks>
         /// Altering this will update the layout origin & size if <c>SnapBoundarySize</c> is 
         /// enabled.
@@ -240,9 +240,7 @@ namespace HexLib.Core
             get => _boundary;
             set
             {   //Validation
-                if (value == _boundary
-                 || value.Size.X == 0
-                 || value.Size.Y == 0) return;
+                if (value == _boundary) return;
                 //Update self
                 var storeValue = _boundary;
                 _boundary = value;
@@ -251,7 +249,7 @@ namespace HexLib.Core
                 if (SnapBoundarySize)
                 {
                     _suppressUpdates = true;
-                    Layout = new(value.Origin, value.Size / HexSize);
+                    Size = value.Size / HexSize - 1;
                     _suppressUpdates = false;
                 }
                 HexLayoutChangedEventArgs args = new()
@@ -718,6 +716,24 @@ namespace HexLib.Core
         {
             return GetPartialHex(point.X, point.Y);
         }
+
+        /// <summary>Get a bounding box that contains a given hex.</summary>
+        /// <param name="hex">The hex</param>
+        /// <returns>A <see cref="RectD"/> that contains the supplied hex.</returns>
+        public RectD GetHexBoundary(IHexCoordinates hex)
+        {
+            var loc = GetHexLocation(hex);
+            return new(loc.X - HexWidth / 2, loc.Y - HexHeight / 2, HexWidth, HexHeight);
+        }
+
+        /// <summary>Get a bounding box that contains a hex at the specified location.</summary>
+        /// <param name="x">The X-coordinate to locate.</param>
+        /// <param name="y">The Y-coordinate to locate.</param>
+        /// <returns>A <see cref="RectD"/> that contains the supplied hex.</returns>
+        public RectD GetHexBoundary(double x, double y)
+        {
+            return GetHexBoundary(GetHexCoordinates(x, y));
+        }
         #endregion pixel hex methods
 
         //----------------------------
@@ -862,10 +878,10 @@ namespace HexLib.Core
         /// </returns>
         public bool WithinBounds(double x, double y)
         {
-            var xMin = Boundary.Origin.X + (HexWidth / 2);
+            var xMin = Boundary.Origin.X + (HexWidth  / 2);
             var yMin = Boundary.Origin.Y + (HexHeight / 2);
-            var xMax = Boundary.End.X - (HexWidth / 2);
-            var yMax = Boundary.End.Y - (HexHeight / 2);
+            var xMax = Boundary.End.X    - (HexWidth  / 2);
+            var yMax = Boundary.End.Y    - (HexHeight / 2);
             return x >= xMin && x <= xMax && y >= yMin && y <= yMax;
         }
         public bool WithinBounds((double, double) xy)
@@ -889,6 +905,7 @@ namespace HexLib.Core
         {
             return WithinBounds(pHexCoords.Round());
         }
+
         #endregion bool methods
         #endregion public methods
     }

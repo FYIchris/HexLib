@@ -25,17 +25,17 @@ namespace HexLib.Demo.Controls
 
         private readonly List<TextBlock> _coordinateDisplays = [];
 
-        private bool _loaded;
         private bool _dragging;
-        private bool _displayBoundary = true;
+        private bool _displayBoundary;
         private bool _displayCoords;
         private bool _hideCursorSelection;
+
+        private Rectangle _boundary;
 
         private HexBlobVm? _viewModel;
 
         private void Main_Loaded(object sender, RoutedEventArgs e)
         {
-            _loaded = true;
             _viewModel = (HexBlobVm)DataContext;
             _viewModel.PropertyChanged += Main_PropertyChanged;
         }
@@ -71,7 +71,7 @@ namespace HexLib.Demo.Controls
             DrawHighlightedHexes();
             if (_displayBoundary)
             {
-                //DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
+                DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
             }
         }
 
@@ -94,17 +94,12 @@ namespace HexLib.Demo.Controls
             if (_displayCoords) DisplayCoords();
         }
 
-        private void ShowBoundary(PointD origin)
-        {
-            //UpdateLayer.Children.Add(_boundary);
-            //Canvas.SetLeft(_boundary, origin.X);
-            //Canvas.SetTop(_boundary, origin.Y);
-        }
-
         private void DrawBoundary(PointD origin, PointD size)
         {
-            //_boundary = GetBoundaryRect(size);
-            ShowBoundary(origin);
+            _boundary = GetBoundaryRect(size);
+            UpdateLayer.Children.Add(_boundary);
+            Canvas.SetLeft(_boundary, origin.X);
+            Canvas.SetTop(_boundary, origin.Y);
         }
 
         private void DisplayCoords(object sender, RoutedEventArgs e)
@@ -127,7 +122,7 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private void RemoveCoords(object sender, RoutedEventArgs e)
+        private void HideCoords(object sender, RoutedEventArgs e)
         {
             RemoveCoords();
             _displayCoords = false;
@@ -143,12 +138,11 @@ namespace HexLib.Demo.Controls
 
         private void DisplayBoundary(object sender, RoutedEventArgs e)
         {
-            if (!_loaded) return;
             _displayBoundary = true;
             DrawUpdateLayer();
         }
 
-        private void RemoveBoundary(object sender, RoutedEventArgs e)
+        private void HideBoundary(object sender, RoutedEventArgs e)
         {
             _displayBoundary = false;
             DrawUpdateLayer();
@@ -169,16 +163,24 @@ namespace HexLib.Demo.Controls
 
         private void StaticLayer_MouseMove(object sender, MouseEventArgs e)
         {
+            if (e.LeftButton == MouseButtonState.Released && _dragging)
+            {
+                _dragging = false;
+            }
+
             UpdateCursorSelection(e.GetPosition(StaticLayer));
 
-            if (_viewModel.ContainsHighlightedHex
-                && e.LeftButton == MouseButtonState.Pressed
-                && !_dragging)
+            if (_viewModel.ContainsHighlightedHex)
             {
-                _viewModel.RemoveHex();
-                DragDrop.DoDragDrop(StaticLayer, () => _viewModel.AddHex(), DragDropEffects.Copy);
-                _dragging = true;
+                Mouse.OverrideCursor = Cursors.Hand;
+                if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
+                {
+                    _viewModel.RemoveHex();
+                    _dragging = true;
+                    DragDrop.DoDragDrop(StaticLayer, () => _viewModel.AddHex(), DragDropEffects.Copy);
+                }
             }
+            else Mouse.OverrideCursor = Cursors.Arrow;
         }
 
         private Rectangle GetBoundaryRect(PointD size)
@@ -239,8 +241,8 @@ namespace HexLib.Demo.Controls
         {
             if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
             {
-                DragDrop.DoDragDrop(AddHexButton, () => _viewModel.AddHex(), DragDropEffects.Copy);
                 _dragging = true;
+                DragDrop.DoDragDrop(AddHexButton, () => _viewModel.AddHex(), DragDropEffects.Copy);
             }
         }
 
@@ -248,10 +250,10 @@ namespace HexLib.Demo.Controls
         {
             switch (e.PropertyName)
             {
-                case "HexEdges": DrawGrid(); break;
-
+                case "HexEdges":
+                case "CurrentHexes":
+                    DrawGrid(); break;
                 case "HighlightedHex":
-                    DrawUpdateLayer(); break;
                 case "BoundaryOrigin":
                 case "BoundarySize":
                     DrawUpdateLayer(); break;

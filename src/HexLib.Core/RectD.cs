@@ -47,6 +47,9 @@ namespace HexLib.Core
             Size = new(Math.Abs(size.X), Math.Abs(size.Y));
         }
 
+        public RectD(double originX, double originY, double sizeX, double sizeY) : 
+            this(new(originX, originY), new(sizeX, sizeY)) { }
+
         /// <summary>
         /// Get a default value of RectD
         /// </summary>

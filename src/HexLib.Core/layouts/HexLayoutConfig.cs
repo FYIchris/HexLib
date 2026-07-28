@@ -48,7 +48,7 @@ namespace HexLib.Core
 
                 case Hex.Units.Points:
                      Boundary = new(ori, layoutSize);
-                     Layout = new(ori, layoutSize / hexSize);
+                     Layout = new(ori, layoutSize / hexSize - 1);
                      break;
 
                 default: throw new NotImplementedException();

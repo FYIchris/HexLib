@@ -141,18 +141,18 @@
                         <RowDefinition/>
                     </Grid.RowDefinitions>
                     <CheckBox Margin="2,6,1,1"
-                          Checked="DisplayBoundary"
-                          Unchecked="RemoveBoundary"/>
+                              Checked="DisplayBoundary"
+                              Unchecked="HideBoundary"/>
                     <TextBlock Grid.Column="1"
-                           Text="Display boundary"
-                           Margin="2,5,5,1" Grid.ColumnSpan="2"/>
+                               Text="Display boundary"
+                               Margin="2,5,5,1" Grid.ColumnSpan="2"/>
                     <CheckBox Margin="2,6,1,1"
-                          Grid.Row="1"
-                          Checked="DisplayCoords"
-                          Unchecked="RemoveCoords"/>
+                              Grid.Row="1"
+                              Checked="DisplayCoords"
+                              Unchecked="HideCoords"/>
                     <TextBlock Grid.Column="1" Grid.Row="1"
-                           Text="Display coordinates"
-                           Margin="2,5,5,1" Grid.ColumnSpan="2"/>
+                               Text="Display coordinates"
+                               Margin="2,5,5,1" Grid.ColumnSpan="2"/>
 
                 </Grid>
 

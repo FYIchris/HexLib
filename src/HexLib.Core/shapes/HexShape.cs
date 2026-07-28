@@ -41,8 +41,8 @@ namespace HexLib.Core
         /// Otherwise, an empty collection.
         /// </returns>
         IReadOnlyCollection<Hex> GetHexes();
-        public HexPoint StartLocation { get; set; }
-        public HexPoint? EndLocation { get; set; }
+        public PointD StartLocation { get; set; }
+        public PointD? EndLocation { get; set; }
     }
 
     /// <summary>
@@ -52,8 +52,8 @@ namespace HexLib.Core
     {
         public HexCoordinates? StartHex { get; protected set; }
         public HexCoordinates? EndHex { get; protected set; }
-        public HexPoint StartLocation { get; set; } = HexPoint.Default();
-        public HexPoint? EndLocation { get; set; }
+        public PointD StartLocation { get; set; } = PointD.Default;
+        public PointD? EndLocation { get; set; }
 
         public HexShapeId ShapeId { get; private set; } = id;
         public Guid Id { get => ShapeId.Value; }

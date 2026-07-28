@@ -25,7 +25,7 @@ namespace HexLib.Demo.ViewModels
             }
         }
 
-        public HexPoint BoundaryOrigin
+        public PointD BoundaryOrigin
         {
             get => _boundaryOrigin;
             set
@@ -35,9 +35,9 @@ namespace HexLib.Demo.ViewModels
                 OnPropertyChanged(nameof(BoundaryOrigin));
             }
         }
-        private HexPoint _boundaryOrigin;
+        private PointD _boundaryOrigin;
 
-        public HexPoint BoundarySize
+        public PointD BoundarySize
         {
             get => _boundarySize;
             set
@@ -47,7 +47,7 @@ namespace HexLib.Demo.ViewModels
                 OnPropertyChanged(nameof(BoundarySize));
             }
         }
-        private HexPoint _boundarySize;
+        private PointD _boundarySize;
 
         public bool ContainsHighlightedHex
         {
@@ -66,8 +66,8 @@ namespace HexLib.Demo.ViewModels
 
             Layout = new(config);
 
-            _boundaryOrigin = Layout.BoundaryOrigin;
-            _boundarySize = Layout.BoundarySize;
+            _boundaryOrigin = Layout.Boundary.Origin;
+            _boundarySize = Layout.Boundary.Size;
 
             Layout.HexLayoutChanged += HexViewModel_HexLayoutChanged;
         }
@@ -82,9 +82,9 @@ namespace HexLib.Demo.ViewModels
             HighlightedHex = Layout.GetHexCoordinates(x, y);
         }
 
-        public void RedrawBoundary(HexPoint origin, HexPoint size)
+        public void RedrawBoundary(PointD origin, PointD size)
         {
-            Layout.RedrawBoundary(origin, size);
+            Layout.Boundary = new(origin, size);
         }
 
         protected override void UpdateCursorSelection()
@@ -112,10 +112,9 @@ namespace HexLib.Demo.ViewModels
                 case HexLayout.ChangeType.PropertyUpdated:
                     switch (e.PropertyName)
                     {
-                        case nameof(BoundaryOrigin):
-                        case nameof(BoundarySize):
-                            BoundarySize = Layout.BoundarySize;
-                            BoundaryOrigin = Layout.BoundaryOrigin;
+                        case nameof(HexLayout.Boundary):
+                            BoundarySize = Layout.Boundary.Size;
+                            BoundaryOrigin = Layout.Boundary.Origin;
                             break;
                     }
                     break;

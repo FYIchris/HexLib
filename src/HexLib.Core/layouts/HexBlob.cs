@@ -53,11 +53,11 @@ namespace HexLib.Core
             if (!WithinBounds(hex.Coordinates))
             {
                 var loc = GetHexLocation(hex);
-                HexPoint origin = new(Math.Min(BoundaryOrigin.X, loc.X), Math.Min(BoundaryOrigin.Y, loc.Y));
-                HexPoint size = new(Math.Max(LayoutSize.X, loc.X + origin.X),
-                                    Math.Max(LayoutSize.Y, loc.Y + origin.Y));
-                BoundarySize = size;
-                BoundaryOrigin = origin;
+                PointD origin = new(Math.Min(Boundary.Origin.X, loc.X), 
+                                    Math.Min(Boundary.Origin.Y, loc.Y));
+                PointD size = new(Math.Max(Boundary.Size.X, loc.X + origin.X),
+                                  Math.Max(Boundary.Size.Y, loc.Y + origin.Y));
+                Boundary = new(size,origin);
             }
         }
 

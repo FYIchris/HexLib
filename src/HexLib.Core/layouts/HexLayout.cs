@@ -42,9 +42,7 @@ namespace HexLib.Core
                 _snapBoundarySize = value;
                 if (!value) return;
                 _suppressUpdates = true;
-                BoundaryOrigin = LayoutOrigin - HexSize;
-                BoundarySize = HexSize * LayoutSize + Variables.BXY; //TODO: test all this, may be wrong
-                BoundaryEnd = BoundaryOrigin + BoundarySize;
+                Boundary = new(Origin - HexSize, HexSize * Size + Variables.BXY); //TODO: test all this
                 _suppressUpdates = false;
             }
         }
@@ -117,40 +115,37 @@ namespace HexLib.Core
         // Layout dimensions |
         //--------------------
         #region layout dimensions
-        /// <summary>
-        /// Base width and height of each hex in points.
-        /// </summary>
+        /// <summary>Base width and height of each hex in points.</summary>
         /// <remarks>
         /// Actual width/height depends on hex style. For these, call HexWidth and HexHeight.
+        /// Altering this will update the boundary if <c>SnapBoundarySize</c> is enabled.
         /// </remarks>
-        public HexPoint HexSize
+        public PointD HexSize
         {
             get => _hexSize;
             set
-            {
+            {   //Validation
                 if (value == _hexSize
                  || value.X == 0
-                 || value.Y == 0) { return; } //TODO: error handling
-
+                 || value.Y == 0) { return; } //TODO: error handling?
+                //Update self
                 var storeValue = _hexSize;
                 _hexSize = value;
-
+                //Update others
                 HexWidth = value.X * Variables.HX;
                 HexHeight = value.Y * Variables.HY;
-
-                if (_suppressUpdates) return;
                 if (SnapBoundarySize)
                 {
                     _suppressUpdates = true;
-                    BoundarySize = new((LayoutSize.X + Variables.BX) * value.X,
-                                       (LayoutSize.Y + Variables.BY) * value.Y);
+                    Boundary = new(Boundary.Origin,
+                               new((Layout.Size.X + Variables.BX) * value.X,
+                                   (Layout.Size.Y + Variables.BY) * value.Y));
                     _suppressUpdates = false;
                 }
-
                 HexLayoutChangedEventArgs args = new()
                 {
                     ChangeType = HexLayout.ChangeType.PropertyUpdated,
-                    PropertyType = typeof(HexPoint),
+                    PropertyType = typeof(PointD),
                     PropertyName = nameof(HexSize),
                     OldValue = storeValue,
                     NewValue = value
@@ -158,72 +153,72 @@ namespace HexLib.Core
                 RedrawLayout(args);
             }
         }
-        private HexPoint _hexSize = config.HexSize;
+        private PointD _hexSize = config.HexSize;
 
+        /// <summary>The actual width of the layout's hexes.</summary>
         public double HexWidth { get; private set; } = config.HexSize.X * config.Variables.HX;
+        /// <summary>The actual height of the layout's hexes.</summary>
         public double HexHeight { get; private set; } = config.HexSize.Y * config.Variables.HY;
 
-        //TODO: Replace these next two with a bespoke HexRectangle class (or similar).
-        /// <summary>
-        /// Width and height of the layout, in hexes.
-        /// </summary>
-        public HexPoint LayoutSize
+        /// <summary>Placement (x/y) and size (in hexes) of the layout.</summary>
+        /// <remarks>
+        /// Altering this will update the boundary if <c>SnapBoundarySize</c> is enabled.
+        /// </remarks>
+        public RectD Layout
         {
-            get => _layoutSize;
+            get => _layout;
             set
-            {
-                if (value == _layoutSize
-                 || value.X < 1
-                 || value.Y < 1) return;
-
-                var storeValue = _layoutSize;
-                _layoutSize = value;
-
+            {   //Validation
+                if (value == _layout
+                 || value.Size.X < 1
+                 || value.Size.Y < 1) return;
+                //Update self
+                var storeValue = _layout;
+                _layout = value;
                 if (_suppressUpdates) return;
+                //Update others
                 if (SnapBoundarySize)
                 {
                     _suppressUpdates = true;
-                    BoundarySize = new((value.X + Variables.BX) * HexSize.X,
-                                       (value.Y + Variables.BY) * HexSize.Y);
+                    Boundary = new(Boundary.Origin,
+                               new((value.Size.X + Variables.BX) * HexSize.X,
+                                   (value.Size.Y + Variables.BY) * HexSize.Y));
+
                     _suppressUpdates = false;
                 }
-
                 HexLayoutChangedEventArgs args = new()
                 {
                     ChangeType = HexLayout.ChangeType.PropertyUpdated,
-                    PropertyType = typeof(HexPoint),
-                    PropertyName = nameof(LayoutSize),
+                    PropertyType = typeof(PointD),
+                    PropertyName = nameof(Layout),
                     OldValue = storeValue,
                     NewValue = value
                 };
                 RedrawLayout(args);
             }
         }
-        private HexPoint _layoutSize = config.LayoutSize;
+        private RectD _layout = config.Layout;
 
-        /// <summary>
-        /// Anchor point for the entire layout
-        /// </summary>
-        public HexPoint LayoutOrigin
+        /// <summary>Wrapper for <c>Layout.Size.</c></summary>
+        public PointD Size
         {
-            get => _layoutOrigin;
+            get => Layout.Size;
             set
             {
-                if (value == _layoutOrigin) return;
-                var storeValue = _layoutOrigin;
-                _layoutOrigin = value;
-                HexLayoutChangedEventArgs args = new()
-                {
-                    ChangeType = HexLayout.ChangeType.PropertyUpdated,
-                    PropertyType = typeof(HexPoint),
-                    PropertyName = nameof(LayoutOrigin),
-                    OldValue = storeValue,
-                    NewValue = value
-                };
-                RedrawLayout(args);
+                if (Layout.Size == value) return;
+                Layout = new(Origin, value);
             }
         }
-        private HexPoint _layoutOrigin = config.Origin;
+        /// <summary>Wrapper for <c>Layout.Origin.</c></summary>
+        public PointD Origin
+        {
+            get => Layout.Origin;
+            set
+            {
+                if (Layout.Origin == value) return;
+                Layout = new(value, Size);
+            }
+        }
 
         public HexCoordinates HexOrigin
         {
@@ -235,81 +230,64 @@ namespace HexLib.Core
         } //TODO
         private HexCoordinates _hexOrigin;
 
-        //TODO: Replace these next two with a bespoke HexRectangle class (or similar).
-        /// <summary>
-        /// X/Y start location of layout boundary (screen dimensions)
-        /// </summary>
-        /// <remarks>Changing this value will translate the entire boundary.</remarks>
-        public HexPoint BoundaryOrigin
-        {
-            get => _boundaryOrigin;
-            set
-            {
-                if (value == _boundaryOrigin) return;
-                var storeValue = _boundaryOrigin;
-                _boundaryOrigin = value;
-                if (_suppressUpdates) return;
-                BoundaryEnd = value + BoundarySize;
-                HexLayoutChangedEventArgs args = new()
-                {
-                    ChangeType = HexLayout.ChangeType.PropertyUpdated,
-                    PropertyType = typeof(HexPoint),
-                    PropertyName = nameof(BoundaryOrigin),
-                    OldValue = storeValue,
-                    NewValue = value
-                };
-                RedrawLayout(args);
-            }
-        }
-        private HexPoint _boundaryOrigin = config.BoundaryOrigin;
-
-        /// <summary>
-        /// X/Y dimensions of the layout boundary.
-        /// </summary>
+        /// <summary>Describes the overall size and location of the layout, in points.</summary>
         /// <remarks>
-        /// Changing this value will cause the boundary to grow or shrink, anchored at the origin.
+        /// Altering this will update the layout origin & size if <c>SnapBoundarySize</c> is 
+        /// enabled.
         /// </remarks>
-        public HexPoint BoundarySize
+        public RectD Boundary
         {
-            get => _boundarySize;
+            get => _boundary;
             set
-            {   //Basic validation
-                if (value == _boundarySize
-                 || value.X < 1
-                 || value.Y < 1) return;
-                if (value.X < HexSize.X) value = new(HexSize.X, value.Y);
-                if (value.Y < HexSize.Y) value = new(value.X, HexSize.Y);
+            {   //Validation
+                if (value == _boundary
+                 || value.Size.X == 0
+                 || value.Size.Y == 0) return;
                 //Update self
-                var storeValue = _boundarySize;
-                _boundarySize = value;
+                var storeValue = _boundary;
+                _boundary = value;
                 if (_suppressUpdates) return;
                 //Update others
-                BoundaryEnd = BoundaryOrigin + value;
                 if (SnapBoundarySize)
                 {
                     _suppressUpdates = true;
-                    LayoutSize = value / HexSize;
+                    Layout = new(value.Origin, value.Size / HexSize);
                     _suppressUpdates = false;
                 }
-                //Trigger event & finalise changes
                 HexLayoutChangedEventArgs args = new()
                 {
                     ChangeType = HexLayout.ChangeType.PropertyUpdated,
-                    PropertyType = typeof(HexPoint),
-                    PropertyName = nameof(BoundarySize),
+                    PropertyType = typeof(RectD),
+                    PropertyName = nameof(Boundary),
                     OldValue = storeValue,
                     NewValue = value
                 };
                 RedrawLayout(args);
             }
         }
-        private HexPoint _boundarySize = config.BoundarySize;
+        private RectD _boundary = config.Boundary;
 
-        /// <summary>
-        /// X/Y end location of layout boundary (screen dimensions).
-        /// </summary>
-        public HexPoint BoundaryEnd { get; private set; } = config.BoundaryOrigin
-                                                          + config.BoundarySize;
+        /// <summary>Wrapper for <c>Boundary.Size.</c></summary>
+        public PointD BoundarySize
+        {
+            get => Boundary.Size;
+            set
+            {
+                if (Boundary.Size == value) return;
+                Boundary = new(BoundaryOrigin, value);
+            }
+        }
+        /// <summary>Wrapper for <c>Boundary.Origin.</c></summary>
+        public PointD BoundaryOrigin
+        {
+            get => Boundary.Origin;
+            set
+            {
+                if (Boundary.Origin == value) return;
+                Boundary = new(value, BoundarySize);
+            }
+        }
+
         #endregion layout dimensions
 
         //--------------
@@ -517,10 +495,10 @@ namespace HexLib.Core
         /// <returns>
         /// A new instance of <see cref="HexEdge"/>.
         /// </returns>
-        public static HexEdge GetSnappedEdge(HexPoint a, HexPoint b)
+        public static HexEdge GetSnappedEdge(PointD a, PointD b)
         {
-            var snapA = new HexPoint(Snap(a.X), Snap(a.Y));
-            var snapB = new HexPoint(Snap(b.X), Snap(b.Y));
+            var snapA = new PointD(Snap(a.X), Snap(a.Y));
+            var snapB = new PointD(Snap(b.X), Snap(b.Y));
             return new(snapA, snapB);
         }
         #endregion get methods
@@ -631,10 +609,6 @@ namespace HexLib.Core
         // Public methods =========================================================================
         #region public methods
 
-        //-----------------
-        // Update methods |
-        //-----------------
-        #region update methods
         /// <summary>
         /// Recreates each <see cref="Hex"/> in the layout, and its edges.
         /// </summary>
@@ -642,28 +616,6 @@ namespace HexLib.Core
         {
             RedrawLayout(HexLayoutChangedEventArgs.EmptyArgs);
         }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="rect"></param>
-        public virtual void RedrawBoundary(HexPoint origin, HexPoint size)
-        {
-            //TODO: Eventing system needs overhaul. Currently multiple changes only send 1 event notif.
-            //Quick fix: Replace related fields with a single wrapper class.
-            _suppressUpdates = true;
-            BoundarySize = size;
-            _suppressUpdates = false;
-            BoundaryOrigin = origin;
-            //HexLayoutChangedEventArgs args = new()
-            //{
-            //    ChangeType = HexLayout.ChangeType.PropertyUpdated,
-            //    PropertyType = typeof(HexPoint),
-            //    PropertyName = nameof(BoundarySize),
-            //};
-            //OnHexLayoutChanged();
-        }
-        #endregion update methods
 
         //------------------------------------
         // Shape methods (add/remove/update) |
@@ -738,13 +690,13 @@ namespace HexLib.Core
         /// </summary>
         /// <param name="coordinates">The coordinates to find.</param>
         /// <returns>
-        /// A <see cref="HexPoint"/> representing the precise centre of the supplied co-ordinates.
+        /// A <see cref="PointD"/> representing the precise centre of the supplied co-ordinates.
         /// </returns>
-        public HexPoint GetHexLocation(IHexCoordinates coordinates)
+        public PointD GetHexLocation(IHexCoordinates coordinates)
         {
             double x = HexSize.X * (Variables.F0 * coordinates.Q + Variables.F1 * coordinates.R);
             double y = HexSize.Y * (Variables.F2 * coordinates.Q + Variables.F3 * coordinates.R);
-            return new(x + LayoutOrigin.X, y + LayoutOrigin.Y);
+            return new(x + Layout.Origin.X, y + Layout.Origin.Y);
         }
 
         /// <summary>
@@ -756,13 +708,13 @@ namespace HexLib.Core
         /// <returns>A <see cref="PartialHex"/> associated with the given location.</returns>        
         public PartialHex GetPartialHex(double x, double y)
         {
-            var px = (x - LayoutOrigin.X) / HexSize.X;
-            var py = (y - LayoutOrigin.Y) / HexSize.Y;
+            var px = (x - Layout.Origin.X) / HexSize.X;
+            var py = (y - Layout.Origin.Y) / HexSize.Y;
             double q = (Variables.B0 * px) + (Variables.B1 * py);
             double r = (Variables.B2 * px) + (Variables.B3 * py);
             return new(q, r, -q - r);
         }
-        public PartialHex GetPartialHex(HexPoint point)
+        public PartialHex GetPartialHex(PointD point)
         {
             return GetPartialHex(point.X, point.Y);
         }
@@ -782,13 +734,13 @@ namespace HexLib.Core
         /// </returns>
         public Hex? GetActualHex(double x, double y)
         {
-            return GetActualHex(new HexPoint(x, y));
+            return GetActualHex(new PointD(x, y));
         }
         public Hex? GetActualHex((double, double) xy)
         {
             return GetActualHex(xy.Item1, xy.Item2);
         }
-        public Hex? GetActualHex(HexPoint location)
+        public Hex? GetActualHex(PointD location)
         {
             var coords = GetPartialHex(location).RoundCoordinates();
             return GetHex(coords);
@@ -813,7 +765,7 @@ namespace HexLib.Core
         {
             return GetHexCoordinates(xy.Item1, xy.Item2);
         }
-        public HexCoordinates GetHexCoordinates(HexPoint location)
+        public HexCoordinates GetHexCoordinates(PointD location)
         {
             return GetHexCoordinates(location.X, location.Y);
         }
@@ -846,7 +798,7 @@ namespace HexLib.Core
         {
             return GetActualHexEdges(GetHexCoordinates(x, y));
         }
-        public IReadOnlyList<HexEdge> GetActualHexEdges(HexPoint location)
+        public IReadOnlyList<HexEdge> GetActualHexEdges(PointD location)
         {
             return GetActualHexEdges(GetHexCoordinates(location.X, location.Y));
         }
@@ -886,7 +838,7 @@ namespace HexLib.Core
         {
             return ContainsHex(xy.Item1, xy.Item2);
         }
-        public bool ContainsHex(HexPoint location)
+        public bool ContainsHex(PointD location)
         {
             return GetActualHex(location) is not null;
         }
@@ -910,17 +862,17 @@ namespace HexLib.Core
         /// </returns>
         public bool WithinBounds(double x, double y)
         {
-            var xMin = BoundaryOrigin.X + (HexWidth / 2);
-            var yMin = BoundaryOrigin.Y + (HexHeight / 2);
-            var xMax = BoundaryEnd.X - (HexWidth / 2);
-            var yMax = BoundaryEnd.Y - (HexHeight / 2);
+            var xMin = Boundary.Origin.X + (HexWidth / 2);
+            var yMin = Boundary.Origin.Y + (HexHeight / 2);
+            var xMax = Boundary.End.X - (HexWidth / 2);
+            var yMax = Boundary.End.Y - (HexHeight / 2);
             return x >= xMin && x <= xMax && y >= yMin && y <= yMax;
         }
         public bool WithinBounds((double, double) xy)
         {
             return WithinBounds(xy.Item1, xy.Item2);
         }
-        public bool WithinBounds(HexPoint point)
+        public bool WithinBounds(PointD point)
         {
             return WithinBounds(point.X, point.Y);
         }

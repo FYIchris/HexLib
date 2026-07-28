@@ -33,8 +33,8 @@ namespace HexLib.Core
             //TODO: add hexes removed & added to eventargs, if passed
             //a = top/bottom for pointy, left/right for flat
             //b = left/right for point, top/bottom for flat
-            var a = (HexStyle == Hex.Style.PointyTop ? LayoutSize.Y : LayoutSize.X) / 2;
-            var b = (HexStyle == Hex.Style.PointyTop ? LayoutSize.X : LayoutSize.Y) / 2;
+            var a = (HexStyle == Hex.Style.PointyTop ? Size.Y : Size.X) / 2;
+            var b = (HexStyle == Hex.Style.PointyTop ? Size.X : Size.Y) / 2;
 
             //This can currently take a while for very large layouts. A more efficient means is
             //possible by filling the area with vertices and joining them to create edges where

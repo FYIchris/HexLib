@@ -16,8 +16,8 @@ namespace HexLib.Core
     public struct HexEdge : IEquatable<HexEdge>
     {
         //Fields & properties =====================================================================
-        public HexPoint A;
-        public HexPoint B;
+        public PointD A;
+        public PointD B;
 
         public readonly double Xa => A.X;
         public readonly double Ya => A.Y;
@@ -25,7 +25,7 @@ namespace HexLib.Core
         public readonly double Yb => B.Y;
 
         //Constructors ============================================================================
-        public HexEdge(HexPoint a, HexPoint b)
+        public HexEdge(PointD a, PointD b)
         {
             //Sort values for consistency
             if (a.X < b.X || (a.X == b.X && a.Y < b.Y))

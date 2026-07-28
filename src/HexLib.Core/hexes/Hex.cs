@@ -189,11 +189,11 @@ namespace HexLib.Core
         /// <param name="size">Size of hex (x/y)</param>
         /// <param name="style">Orientation style of hex</param>
         /// <returns>A collection of edges representing the outside of the hex</returns>
-        public static IReadOnlyList<HexEdge> GetHex(HexPoint hexSize,
+        public static IReadOnlyList<HexEdge> GetHex(PointD hexSize,
                                                     Style style,
-                                                    HexPoint? centre = null)
+                                                    PointD? centre = null)
         {
-            var c = centre is not null ? (HexPoint)centre : HexPoint.Default();
+            var c = centre is not null ? (PointD)centre : PointD.Default;
             var vars = new HexVariables(style);
             var corners = GetCorners(c, hexSize, vars);
             List<HexEdge> results = [];
@@ -213,15 +213,15 @@ namespace HexLib.Core
         /// <param name="size">The size of the hex (width/height).</param>
         /// <param name="vars">A preconfigured HexVariables record.</param>
         /// <returns>
-        /// A collection of HexPoints describing the precise screen locations of the six corners of 
+        /// A collection of PointDs describing the precise screen locations of the six corners of 
         /// a hex presumed to exist in the specified spot.        
         /// </returns>
-        public static IReadOnlyList<HexPoint> GetCorners(HexPoint centre,
-                                                         HexPoint hexSize,
+        public static IReadOnlyList<PointD> GetCorners(PointD centre,
+                                                         PointD hexSize,
                                                          HexVariables vars)
         {
             var corners = vars.CornerOffsets;
-            List<HexPoint> result = [];
+            List<PointD> result = [];
             foreach (var corner in corners)
             {
                 result.Add(new(centre.X + (corner.X * hexSize.X),

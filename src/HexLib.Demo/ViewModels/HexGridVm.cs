@@ -120,7 +120,7 @@ namespace HexLib.Demo.ViewModels
             SelectionShape = HexShapeId.Empty;
         }
 
-        public void AddShape(Shape shape, HexPoint start, HexPoint end)
+        public void AddShape(Shape shape, PointD start, PointD end)
         {
             var id = SelectionShape == HexShapeId.Empty
                 ? HexShapeId.NewId

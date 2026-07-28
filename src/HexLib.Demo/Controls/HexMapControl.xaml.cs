@@ -33,7 +33,8 @@ namespace HexLib.Demo.Controls
         private bool _drawingBoundary;
         private bool _drawingBoundaryStarted;
 
-        private Point? _boundaryStartPos;
+        private Point? _tempStartPos;
+        private PointD? _boundaryStartPos;
 
         private Rectangle _boundary;
         private Rectangle? _tempBoundary;
@@ -102,7 +103,7 @@ namespace HexLib.Demo.Controls
             if (_displayCoords) DisplayCoords();
         }
 
-        private void ShowBoundary(HexPoint origin)
+        private void ShowBoundary(PointD origin)
         {
 
             if (_tempBoundary is not null)
@@ -120,7 +121,7 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private void DrawBoundary(HexPoint origin, HexPoint size)
+        private void DrawBoundary(PointD origin, PointD size)
         {
             _boundary = GetBoundaryRect(size);
             ShowBoundary(origin);
@@ -202,7 +203,6 @@ namespace HexLib.Demo.Controls
                     {
                         EndDrawingBoundary();
                     }
-                    _boundaryStartPos = null;
                 }
                 return;
             }
@@ -227,16 +227,17 @@ namespace HexLib.Demo.Controls
         {
             ControlPanel.IsHitTestVisible = false;
             _drawingBoundaryStarted = true;
-            _boundaryStartPos ??= e.GetPosition(StaticLayer);
+            _tempStartPos ??= e.GetPosition(StaticLayer);
             var mousePos = e.GetPosition(StaticLayer);
-            var startX = Math.Min(_boundaryStartPos.Value.X, mousePos.X);
-            var startY = Math.Min(_boundaryStartPos.Value.Y, mousePos.Y);
-            var endX = Math.Max(_boundaryStartPos.Value.X, mousePos.X);
-            var endY = Math.Max(_boundaryStartPos.Value.Y, mousePos.Y);
-            HexPoint start = new(startX, startY);
-            HexPoint size = new(endX - startX, endY - startY);
+            var startX = Math.Min(_tempStartPos.Value.X, mousePos.X);
+            var startY = Math.Min(_tempStartPos.Value.Y, mousePos.Y);
+            var endX = Math.Max(_tempStartPos.Value.X, mousePos.X);
+            var endY = Math.Max(_tempStartPos.Value.Y, mousePos.Y);
+            PointD start = new(startX, startY);
+            PointD size = new(endX - startX, endY - startY);
             _tempBoundary = GetBoundaryRect(size);
             ShowBoundary(start);
+            _boundaryStartPos = start;
         }
 
         private void EndDrawingBoundary(bool cancel = false)
@@ -249,12 +250,13 @@ namespace HexLib.Demo.Controls
             _drawingBoundary = false;
             _drawingBoundaryStarted = false;
             _tempBoundary = null;
+            _tempStartPos = null;
             _boundaryStartPos = null;
             RedrawBoundaryBtn.IsChecked = false;
             ControlPanel.IsHitTestVisible = true;
         }
 
-        private Rectangle GetBoundaryRect(HexPoint size)
+        private Rectangle GetBoundaryRect(PointD size)
         {
             return new()
             {

@@ -20,11 +20,11 @@ namespace HexLib.Core
             if (EndLocation is null) return false;
 
             var startHex = layout.GetActualHex(StartLocation);
-            var endHex = layout.GetActualHex((HexPoint)EndLocation);
+            var endHex = layout.GetActualHex((PointD)EndLocation);
 
             //Get co-ordinates if either is null
             startHex ??= new(layout.GetHexCoordinates(StartLocation));
-            endHex ??= new(layout.GetHexCoordinates((HexPoint)EndLocation!));
+            endHex ??= new(layout.GetHexCoordinates((PointD)EndLocation!));
 
             if (startHex == endHex)
             {

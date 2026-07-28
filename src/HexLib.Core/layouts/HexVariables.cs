@@ -29,9 +29,9 @@ namespace HexLib.Core
         public double HY { get; private set; }  //Hex height coefficient
         public double BX { get; private set; }  //Bump X
         public double BY { get; private set; }  //Bump Y
-        public HexPoint BXY { get => new(BX, BY); }
+        public PointD BXY { get => new(BX, BY); }
 
-        public HexPoint[] CornerOffsets { get; private set; } = [];
+        public PointD[] CornerOffsets { get; private set; } = [];
 
         /// <summary>
         /// Maps a hex's immediate neighbours to an index.
@@ -115,13 +115,13 @@ namespace HexLib.Core
             }
         }
 
-        private HexPoint[] GetCornerOffsets()
+        private PointD[] GetCornerOffsets()
         {
-            HexPoint[] results = new HexPoint[6];
+            PointD[] results = new PointD[6];
             for (int i = 0; i < 6; i++)
             {
                 double angle = 2.0 * Math.PI * (TH + i) / 6;
-                results[i] = new HexPoint(Math.Cos(angle), Math.Sin(angle));
+                results[i] = new PointD(Math.Cos(angle), Math.Sin(angle));
             }
             return results;
         }

@@ -94,14 +94,14 @@ namespace HexLib.Demo.Controls
             if (_displayCoords) DisplayCoords();
         }
 
-        private void ShowBoundary(HexPoint origin)
+        private void ShowBoundary(PointD origin)
         {
             //UpdateLayer.Children.Add(_boundary);
             //Canvas.SetLeft(_boundary, origin.X);
             //Canvas.SetTop(_boundary, origin.Y);
         }
 
-        private void DrawBoundary(HexPoint origin, HexPoint size)
+        private void DrawBoundary(PointD origin, PointD size)
         {
             //_boundary = GetBoundaryRect(size);
             ShowBoundary(origin);
@@ -181,7 +181,7 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private Rectangle GetBoundaryRect(HexPoint size)
+        private Rectangle GetBoundaryRect(PointD size)
         {
             return new()
             {

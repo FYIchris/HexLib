@@ -28,7 +28,7 @@ namespace HexLib.Demo.ViewModels
                     if (intVal == 0 || intVal == _hexSize.X) return;
                     _hexSize.X = intVal;
                     OnPropertyChanged(nameof(HexSizeX));
-                    Layout.HexSize = new HexPoint(intVal, Layout.HexSize.Y);
+                    Layout.HexSize = new PointD(intVal, Layout.HexSize.Y);
                 }
             }
         }
@@ -42,7 +42,7 @@ namespace HexLib.Demo.ViewModels
                     if (intVal == 0 || intVal == _hexSize.Y) return;
                     _hexSize.Y = intVal;
                     OnPropertyChanged(nameof(HexSizeY));
-                    Layout.HexSize = new HexPoint(Layout.HexSize.X, intVal);
+                    Layout.HexSize = new PointD(Layout.HexSize.X, intVal);
                 }
             }
         }
@@ -58,7 +58,7 @@ namespace HexLib.Demo.ViewModels
                     if (intVal < 1 || _layoutSize.X == intVal) return;
                     _layoutSize.X = intVal;
                     OnPropertyChanged(nameof(LayoutSizeX));
-                    Layout.LayoutSize = new HexPoint(intVal, Layout.LayoutSize.Y);
+                    Layout.Size = new PointD(intVal, Layout.Size.Y);
                 }
             }
         }
@@ -72,7 +72,7 @@ namespace HexLib.Demo.ViewModels
                     if (intVal < 1 || _layoutSize.Y == intVal) return;
                     _layoutSize.Y = intVal;
                     OnPropertyChanged(nameof(LayoutSizeY));
-                    Layout.LayoutSize = new HexPoint(Layout.LayoutSize.X, intVal);
+                    Layout.Size = new PointD(Layout.Size.X, intVal);
                 }
             }
         }
@@ -88,7 +88,7 @@ namespace HexLib.Demo.ViewModels
                     if (_origin.X == intVal) return;
                     _origin.X = intVal;
                     OnPropertyChanged(nameof(OriginX));
-                    Layout.LayoutOrigin = new HexPoint(intVal, Layout.LayoutOrigin.Y);
+                    Layout.Origin = new PointD(intVal, Layout.Origin.Y);
                 }
             }
         }
@@ -102,7 +102,7 @@ namespace HexLib.Demo.ViewModels
                     if (_origin.Y == intVal) return;
                     _origin.Y = intVal;
                     OnPropertyChanged(nameof(OriginY));
-                    Layout.LayoutOrigin = new HexPoint(Layout.LayoutOrigin.X, intVal);
+                    Layout.Origin = new PointD(Layout.Origin.X, intVal);
                 }
             }
         }

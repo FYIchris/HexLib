@@ -25,7 +25,7 @@ namespace HexLib.Core
             //Check shape is valid
             if (EndLocation is null) return false;
 
-            var endLoc = (HexPoint)EndLocation;
+            var endLoc = (PointD)EndLocation;
 
             //exit early if small (1 hex)
             var startHex = layout.GetActualHex(StartLocation);
@@ -42,9 +42,9 @@ namespace HexLib.Core
             var deltaX = endLoc.X - StartLocation.X;
             var deltaY = endLoc.Y - StartLocation.Y;
 
-            HexPoint point2 = new(StartLocation.X + deltaX, StartLocation.Y);
-            HexPoint point4 = new(StartLocation.X, StartLocation.Y + deltaY);
-            List<HexPoint> points = [StartLocation, point2, endLoc, point4];
+            PointD point2 = new(StartLocation.X + deltaX, StartLocation.Y);
+            PointD point4 = new(StartLocation.X, StartLocation.Y + deltaY);
+            List<PointD> points = [StartLocation, point2, endLoc, point4];
 
             //Populate lines
             for (int i = 0; i < 4; i++)

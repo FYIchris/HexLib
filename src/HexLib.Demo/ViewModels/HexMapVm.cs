@@ -58,6 +58,7 @@ namespace HexLib.Demo.ViewModels
         {
             _hexSize = new Point(30, 30);
             _layoutSize = new Point(635, 385);
+            _origin = new Point(375, 250);
             var origin = new Point(50, 50);
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
@@ -65,6 +66,8 @@ namespace HexLib.Demo.ViewModels
             HexLayoutConfig config = new(_hexSize, _layoutSize, Hex.Units.Points, style, origin);
 
             Layout = new(config);
+
+            Layout.Origin = _origin;
 
             _boundaryOrigin = Layout.Boundary.Origin;
             _boundarySize = Layout.Boundary.Size;
@@ -92,6 +95,12 @@ namespace HexLib.Demo.ViewModels
             CursorSelection = HighlightedHex is null
                 ? []
                 : new(Layout.GetHexEdges(HighlightedHex));
+        }
+
+        public void Rotate(bool clockWise)
+        {
+            var rotations = clockWise ? 1 : -1;
+            Layout.Rotate(rotations);
         }
 
         protected override void HexViewModel_HexLayoutChanged(object? sender,

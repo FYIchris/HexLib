@@ -14,18 +14,18 @@ namespace HexLib.Core
                                        object? oldValue = null,
                                        object? newValue = null) : EventArgs
     {
-        public HexLayout.ChangeType ChangeType { get; set; } = type ??= HexLayout.ChangeType.None;
+        public HexLayout.ChangeType ChangeType { get; set; } = type ?? HexLayout.ChangeType.None;
 
-        public IReadOnlyList<Hex> HexesAdded { get; set; } = hexesAdded ??= [];
-        public IReadOnlyList<Hex> HexesRemoved { get; set; } = hexesRemoved ??= [];
+        public IReadOnlyList<Hex> HexesAdded { get; set; } = hexesAdded ?? [];
+        public IReadOnlyList<Hex> HexesRemoved { get; set; } = hexesRemoved ?? [];
 
-        public IReadOnlyList<HexShapeId> ShapesAdded { get; set; } = shapesAdded ??= [];
-        public IReadOnlyList<HexShapeId> ShapesRemoved { get; set; } = shapesRemoved ??= [];
+        public IReadOnlyList<HexShapeId> ShapesAdded { get; set; } = shapesAdded ?? [];
+        public IReadOnlyList<HexShapeId> ShapesRemoved { get; set; } = shapesRemoved ?? [];
 
-        public string PropertyName { get; set; } = propertyName ??= string.Empty;
-        public Type PropertyType { get; set; } = propertyType ??= typeof(object);
-        public object OldValue { get; set; } = oldValue ??= new();
-        public object NewValue { get; set; } = newValue ??= new();
+        public string PropertyName { get; set; } = propertyName ?? string.Empty;
+        public Type PropertyType { get; set; } = propertyType ?? typeof(object);
+        public object OldValue { get; set; } = oldValue ?? new();
+        public object NewValue { get; set; } = newValue ?? new();
 
         public static HexLayoutChangedEventArgs EmptyArgs => new(HexLayout.ChangeType.None);
     }

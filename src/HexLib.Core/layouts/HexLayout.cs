@@ -85,6 +85,14 @@ namespace HexLib.Core
                     OldValue = storeValue,
                     NewValue = value
                 };
+                if (value == Hex.Style.FlatTop)
+                {
+                    Rotate(1, null, false);
+                }
+                else
+                {
+                    Rotate(-1, null, false);
+                }
                 RedrawLayout(args);
             }
         }
@@ -292,26 +300,18 @@ namespace HexLib.Core
         // Collections |
         //--------------
         #region collections
-        /// <summary>
-        /// All hexes placed on the layout
-        /// </summary>
+        /// <summary>All hexes placed on the layout.</summary>
         public IReadOnlyDictionary<HexCoordinates, Hex> Hexes => _hexes;
         private readonly Dictionary<HexCoordinates, Hex> _hexes = [];
 
-        /// <summary>
-        /// The edges for each hex in the layout.
-        /// </summary>
+        /// <summary>The edges for each hex in the layout.</summary>
         public IReadOnlySet<HexEdge> Edges => _edges;
         private readonly HashSet<HexEdge> _edges = [];
 
         private readonly Dictionary<HexShapeId, IHexShape> _shapes = [];
 
-        /// <summary>
-        /// Maps a hex's immediate neighbours to an index.
-        /// </summary>
-        /// <remarks>
-        /// Indices start from the top-right edge and increase clockwise.
-        /// </remarks>
+        /// <summary>Maps a hex's immediate neighbours to an index.</summary>
+        /// <remarks>Indices start from the top-right edge and increase clockwise.</remarks>
         public IReadOnlyDictionary<HexCoordinates, int> DirectionIndex => Variables.DirectionIndex;
 
         #endregion collections
@@ -328,7 +328,7 @@ namespace HexLib.Core
         /// Clears the current collection of hexes and their associated edges.
         /// </summary>
         /// <param name="triggerUpdate">Flag to trigger <c>HexLayoutChanged</c> event.</param>
-        protected void ClearLayout(bool triggerUpdate = true)
+        protected void ClearLayout(bool triggerUpdate=true)
         {
             ClearHexes();
             ClearEdges();
@@ -510,7 +510,7 @@ namespace HexLib.Core
         /// </summary>
         /// <param name="hex">The hex to place.</param>
         /// <param name="triggerUpdate">Flag to trigger <c>HexLayoutChanged</c> event.</param>
-        protected virtual void AddHexToLayout(Hex hex, bool triggerUpdate, bool checkBoundary = false)
+        protected virtual void AddHexToLayout(Hex hex, bool triggerUpdate, bool checkBoundary=false)
         {
             TryAddHex(hex, checkBoundary);
             AddHexEdge(hex, false);
@@ -607,6 +607,10 @@ namespace HexLib.Core
         // Public methods =========================================================================
         #region public methods
 
+        //-------------
+        // Operations |
+        //-------------
+        #region operations
         /// <summary>
         /// Recreates each <see cref="Hex"/> in the layout, and its edges.
         /// </summary>
@@ -614,6 +618,24 @@ namespace HexLib.Core
         {
             RedrawLayout(HexLayoutChangedEventArgs.EmptyArgs);
         }
+
+        /// <summary>Rotates the entire layout.</summary>
+        /// <param name="rotations"></param>
+        /// <param name="centre"></param>
+        /// 
+        /// <remarks>Re-writes each hex coordinate</remarks>
+        public virtual void Rotate(int rotations, IHexCoordinates? centre=null, bool update=true)
+        {
+            var storeHexes = new List<Hex>(_hexes.Values);
+            ClearLayout(false);
+            foreach (var hex in storeHexes)
+            {
+                var rotated = hex.Rotate(rotations, centre);
+                _hexes.Add(rotated.Coordinates, new(rotated));
+            }
+            if (update) Redraw();
+        }
+        #endregion operations
 
         //------------------------------------
         // Shape methods (add/remove/update) |

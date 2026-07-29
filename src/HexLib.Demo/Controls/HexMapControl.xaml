@@ -32,17 +32,18 @@
             <TextBlock DockPanel.Dock="Top"
                        Margin="2,2,5,2"
                        Text="Hex style:"/>
-            <RadioButton DockPanel.Dock="Top" 
+            <RadioButton x:Name="FlatTopBtn"
+                         DockPanel.Dock="Top" 
                          Content="Flat top"
                          GroupName="HexStyle"
                          Margin="2,0,5,0"
                          IsChecked="{Binding FlatTopChecked}"/>
-            <RadioButton DockPanel.Dock="Top" 
+            <RadioButton x:Name="PointTopBtn"
+                         DockPanel.Dock="Top" 
                          Content="Pointy top"
                          GroupName="HexStyle"
                          Margin="2,0,5,0"
                          IsChecked="{Binding PointTopChecked}"/>
-
             <TextBlock DockPanel.Dock="Top" 
                        Text="Hex size (x/y):"
                        Margin="2,5,5,2"/>
@@ -127,6 +128,30 @@
                         Style="{StaticResource DownButton}"
                         Command="{Binding DecreaseCmd}"
                         CommandParameter="OriginY"/>
+            </Grid>
+
+            <Grid DockPanel.Dock="Top" Margin="3,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Rotation"/>
+                <Button Grid.Column="0" Grid.Row="1"
+                        Margin="2" Padding="0,3"
+                        Content="CW"
+                        Click="CwButton_Click"
+                        ToolTip="Rotate clockwise around 0,0,0"/>
+                <Button Grid.Column="1" Grid.Row="1"
+                        Margin="2"
+                        Content="CCW"
+                        Click="CcwButton_Click"
+                        ToolTip="Rotate counter-clockwise around 0,0,0"/>
+
             </Grid>
 
             <Grid DockPanel.Dock="Top" Margin="1,3">

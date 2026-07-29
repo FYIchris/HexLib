@@ -116,7 +116,10 @@ namespace HexLib.Demo.ViewModels
             {
                 if (value == _flatChecked) return;
                 _flatChecked = value;
-                if (value == true) Layout.HexStyle = Hex.Style.FlatTop;
+                OnPropertyChanged(nameof(FlatTopChecked));
+                if (value == false) return;
+                Layout.HexStyle = Hex.Style.FlatTop;
+                PointTopChecked = false;
             }
         }
 
@@ -128,7 +131,10 @@ namespace HexLib.Demo.ViewModels
             {
                 if (value == _pointChecked) return;
                 _pointChecked = value;
-                if (value == true) Layout.HexStyle = Hex.Style.PointyTop;
+                OnPropertyChanged(nameof(PointTopChecked));
+                if (value == false) return;
+                Layout.HexStyle = Hex.Style.PointyTop;
+                FlatTopChecked = false;
             }
         }
         #endregion selection bools

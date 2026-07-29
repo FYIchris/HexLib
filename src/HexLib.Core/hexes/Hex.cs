@@ -45,6 +45,7 @@ namespace HexLib.Core
             Coordinates = coordinates;
         }
 
+        public Hex(IHexCoordinates coordinates) :this(coordinates.Coordinates) { }
         public Hex((int, int, int) qrs) : this(qrs.Item1, qrs.Item2, qrs.Item2) { }
         public Hex((int, int) xy) : this(xy.Item1, xy.Item2, -xy.Item1 - xy.Item2) { }
         public Hex(int x, int y) : this(x, y, -x - y) { }
@@ -155,29 +156,47 @@ namespace HexLib.Core
             return GetHexNeighbours(layout);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="layout"></param>
-        /// <returns></returns>
-        public IReadOnlyList<Hex> GetActualNeighbours(HexLayout layout)
-        {
-            List<Hex> results = [];
-            foreach (var neighbour in GetNeighbours(layout))
-            {
-                if (layout.ContainsHex(neighbour))
-                {
-                    results.Add(layout.GetActualHex(neighbour));
-                }
-            }
-            return results;
-        }
+        ///// <summary>
+        ///// 
+        ///// </summary>
+        ///// <param name="layout"></param>
+        ///// <returns></returns>
+        //public IReadOnlyList<Hex> GetActualNeighbours(HexLayout layout)
+        //{
+        //    List<Hex> results = [];
+        //    foreach (var neighbour in GetNeighbours(layout))
+        //    {
+        //        if (layout.ContainsHex(neighbour))
+        //        {
+        //            results.Add(layout.GetActualHex(neighbour));
+        //        }
+        //    }
+        //    return results;
+        //}
 
         private List<HexCoordinates> GetHexNeighbours(HexLayout layout)
         {
             return [.. layout.DirectionIndex.Select((k) => k.Key + Coordinates)];
         }
 
+        public List<int> GetCoordinates() => [Q, R, S];
+
+        /// <summary>Rotates the hex around a given axis</summary>
+        /// <param name="rotations">The number of 60° rotation steps</param>
+        /// <param name="centre">The location to rotate around</param>
+        /// <returns>The coordinate result of the rotation</returns>
+        /// <remarks><c>centre</c> defaults to 0,0,0</remarks>
+        public IHexCoordinates Rotate(int rotations, IHexCoordinates? centre=null)
+        {
+            centre ??= HexCoordinates.Default;
+            if (Coordinates == centre.Coordinates) return this;
+            var vector = this - centre;
+            var items = new RotatingList<int>(vector.GetCoordinates());
+            items.Rotate(rotations);
+            return rotations % 2 == 0
+                ? new HexCoordinates(items[0], items[1], items[2])
+                : new HexCoordinates(-items[0], -items[1], -items[2]);
+        }
         #endregion instance methods
 
         //Static methods ==========================================================================
@@ -305,6 +324,8 @@ namespace HexLib.Core
         public static bool operator ==(Hex lhs, Hex rhs) => lhs.Equals(rhs);
         public static bool operator !=(Hex lhs, Hex rhs) => !(lhs == rhs);
         #endregion iEquatable
+
+        public override string ToString() => $"Hex q{Q} r{R} s{S}";
     }
 
 }

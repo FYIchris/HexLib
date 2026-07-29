@@ -47,6 +47,7 @@ namespace HexLib.Demo.Controls
             _viewModel = (HexMapVm)DataContext;
             _viewModel.PropertyChanged += Main_PropertyChanged;
             DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
+            _viewModel.FlatTopChecked = true;
         }
 
         private void DrawGrid()
@@ -293,6 +294,11 @@ namespace HexLib.Demo.Controls
                 case "BoundaryOrigin":
                 case "BoundarySize":
                     DrawUpdateLayer(); break;
+                case "FlatTopChecked":
+                case "PointTopChecked":
+                    FlatTopBtn.IsChecked = _viewModel.FlatTopChecked;
+                    PointTopBtn.IsChecked = _viewModel.PointTopChecked; 
+                    break;
             }
         }
 
@@ -313,6 +319,17 @@ namespace HexLib.Demo.Controls
                 HelpText.Text = string.Empty;
                 EndDrawingBoundary(true);
             }
+        }
+
+        private void CwButton_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Rotate(true);
+        }
+
+        private void CcwButton_Click(object sender, RoutedEventArgs e)
+        {
+
+            _viewModel.Rotate(false);
         }
     }
 }

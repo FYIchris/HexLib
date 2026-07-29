@@ -15,6 +15,30 @@ namespace HexLib.Core
         int S { get; }
 
         HexCoordinates Coordinates { get; }
+
+        List<int> GetCoordinates();
+
+        #region arithmatic
+        static HexCoordinates Add(IHexCoordinates left, IHexCoordinates right)
+        {
+            return new(left.Q + right.Q, left.R + right.R, left.S + right.S);
+        }
+        static HexCoordinates Subtract(IHexCoordinates left, IHexCoordinates right)
+        {
+            return new(left.Q - right.Q, left.R - right.R, left.S - right.S);
+        }
+        static HexCoordinates Multiply(IHexCoordinates left, IHexCoordinates right)
+        {
+            return new(left.Q * right.Q, left.R * right.R, left.S * right.S);
+        }
+
+        public static HexCoordinates operator +(IHexCoordinates left, IHexCoordinates right)
+                                              => Add(left, right);
+        public static HexCoordinates operator -(IHexCoordinates left, IHexCoordinates right)
+                                              => Subtract(left, right);
+        public static HexCoordinates operator *(IHexCoordinates left, IHexCoordinates right)
+                                              => Multiply(left, right);
+        #endregion arithmatic
     }
 
     /// <summary>
@@ -67,6 +91,13 @@ namespace HexLib.Core
         /// <returns>The distance in hexes to the layout origin.</returns>
         public int AbsoluteDistance => (int)(Math.Abs(Q) + Math.Abs(R) + Math.Abs(S)) / 2;
         #endregion fields properties
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public static HexCoordinates Default => new(0,0,0);
+
+        public List<int> GetCoordinates() => [Q, R, S];
 
         //Constructors ============================================================================
         #region ctors
@@ -159,5 +190,7 @@ namespace HexLib.Core
                               => lhs is null && rhs is null || lhs is not null && lhs.Equals(rhs);
         public static bool operator !=(HexCoordinates? lhs, HexCoordinates? rhs) => !(lhs == rhs);
         #endregion iEquatable
+
+        public override string ToString() => $"Hex coordinates q{Q} r{R} s{S}";
     }
 }

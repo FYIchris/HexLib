@@ -31,6 +31,11 @@ namespace HexLib.Core
         /// </summary>
         /// <returns>The distance in hexes to the layout origin.</returns>
         public int AbsoluteDistance => Coordinates.AbsoluteDistance;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public static Hex Default => new(HexCoordinates.Default);
         #endregion fields properties
 
         //Constructors ============================================================================

@@ -169,18 +169,19 @@
 
             <Grid DockPanel.Dock="Top" Margin="1,3">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <CheckBox Margin="2,6,1,1"
                           Checked="DisplayCoords"
                           Unchecked="RemoveCoords"/>
                 <TextBlock Grid.Column="1"
+                           HorizontalAlignment="Left"
                            Text="Display co-ordinates"
                            Margin="2,5,5,1"/>
             </Grid>
 
-            <Grid DockPanel.Dock="Top"  Margin="3,8">
+            <Grid DockPanel.Dock="Top"  Margin="3,8,3,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
                     <ColumnDefinition/>
@@ -208,6 +209,18 @@
                               Padding="0,3,0,5" Margin="2,2"
                               IsChecked="{Binding SelectOval}"
                               ToolTip="Draw circle selection"/>
+            </Grid>
+
+            <Grid DockPanel.Dock="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <CheckBox Margin="2,1,1,1"
+                          IsChecked="{Binding ShowPerimeter}"/>
+                <TextBlock Grid.Column="1"
+                           Text="Show shape perimeter"
+                           Margin="2,1,5,1"/>
             </Grid>
 
             <TextBlock DockPanel.Dock="Top"

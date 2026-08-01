@@ -59,7 +59,7 @@ namespace HexLib.Core
         public Guid Id { get => ShapeId.Value; }
 
         //The actual hexes that constitute the area of the shape
-        protected List<Hex> Hexes { get; } = [];
+        protected virtual List<Hex> Hexes { get; } = [];
 
         //The area on the grid covered by the shape ,whether there are hexes there or not
         protected HashSet<HexCoordinates> Extent { get; } = [];

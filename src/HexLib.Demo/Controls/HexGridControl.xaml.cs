@@ -65,6 +65,7 @@ namespace HexLib.Demo.Controls
                 RemoveCoords();
                 DisplayCoords();
             }
+            DrawSelectionLayer();
         }
 
         private async void HexLayer_MouseMove(object sender, MouseEventArgs e)
@@ -289,6 +290,7 @@ namespace HexLib.Demo.Controls
                 case nameof(HexGridVm.HexEdges): 
                     DrawGrid(); break;
                 case nameof(HexGridVm.HighlightedHex):
+                    DrawSelectionLayer(); break;
                 case nameof(HexGridVm.SelectionShapeId):
                     DrawSelectionLayer(); break;
             }

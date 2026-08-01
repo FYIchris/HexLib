@@ -10,6 +10,11 @@ namespace HexLib.Core
     {
         public HexCircle() : this(HexShapeId.NewId) { }
 
+        private readonly HashSet<Hex> _perimeter = [];
+        private readonly HashSet<Hex> _interior = [];
+        public IReadOnlyList<Hex> Perimeter => [.. _perimeter];
+        protected override List<Hex> Hexes { get => [.. _perimeter.Union(_interior)]; }
+
         public override bool Update(HexLayout layout)
         {
             //Check shape is valid
@@ -31,17 +36,28 @@ namespace HexLib.Core
 
             var radius = startHex.DistanceFrom(endHex);
 
-            for (int q = -radius; q <= radius; q++)
+            var qStart = -radius;
+            var qMax = radius;
+
+            for (int q = qStart; q <= qMax; q++)
             {
-                for (int r = Math.Max(-radius, -q - radius); r <= Math.Min(radius, -q + radius); r++)
+                var rStart = Math.Max(qStart, -q + qStart);
+                var rMax = Math.Min(qMax, -q + qMax);
+                for (int r = rStart; r <= rMax; r++)
                 {
                     var result = startHex + new HexCoordinates(q, r, -q - r);
-                    var hex = layout.GetActualHex(result);
-                    if (hex is not null) Hexes.Add(hex);
                     Extent.Add(result);
+                    var hex = layout.GetActualHex(result);
+                    if (hex is null) continue; 
+                    Hexes.Add(hex);
+                    if (q == qStart || q == qMax
+                     || r == rStart || r == rMax)
+                    {
+                        _perimeter.Add(hex);
+                    }
+                    else _interior.Add(hex);
                 }
             }
-
             return true;
         }
     }

@@ -364,9 +364,10 @@ namespace HexLib.Core
         /// <param name="args">The event argument to pass.</param>
         /// <remarks>Triggers <c>HexLayoutChanged</c> event.</remarks>
         protected virtual void RedrawLayout(HexLayoutChangedEventArgs args)
-        {
+        {            
             RedrawHexes();
             RedrawEdges();
+            UpdateShapes();
             OnHexLayoutChanged(args);
         }
 

@@ -75,6 +75,19 @@ namespace HexLib.Demo.ViewModels
         }
         #endregion selection bools
 
+        private bool _showPerimeter;
+        public bool ShowPerimeter
+        {
+            get => _showPerimeter;
+            set
+            {
+                if (value == _showPerimeter) return;
+                _showPerimeter = value;
+                OnPropertyChanged(nameof(ShowPerimeter));
+                UpdateShapeSelection(SelectionShapeId);
+            }
+        }
+
         private Shape _selectMode;
         public Shape SelectMode
         {
@@ -187,16 +200,24 @@ namespace HexLib.Demo.ViewModels
             ShapeSelection = [];
             var shape = Layout.GetShape(id);
             if (shape is null) return;
-            var hexes = shape.GetHexes();
-            foreach (var hex in hexes)
+            IReadOnlyCollection<Hex> hexes = ShowPerimeter && shape is HexCircle circle
+                ? circle.Perimeter
+                : shape.GetHexes();
+            AddEdges(hexes);
+            SelectionShapeId = id;
+            SelectedText = hexes.Count > 0 ? $"{hexes.Count} hexes selected" : "";
+        }
+
+        private void AddEdges(IReadOnlyCollection<Hex> hexes)
+        {
+            //TODO: An efficient way of getting edges of a collection of hexes
+            foreach(var hex in hexes)
             {
                 foreach (var edge in Layout.GetActualHexEdges(hex))
                 {
                     ShapeSelection.Add(edge);
                 }
             }
-            SelectionShapeId = id;
-            SelectedText = hexes.Count > 0 ? $"{hexes.Count} hexes selected" : "";
         }
 
         private void UpdateSelectMode()
@@ -224,6 +245,7 @@ namespace HexLib.Demo.ViewModels
                 if (e.ShapesAdded.Count > 0) UpdateShapeSelection(e.ShapesAdded[0]);
                 if (e.ShapesRemoved.Count > 0) UpdateShapeSelection(e.ShapesRemoved[0]);
             }
+            else UpdateShapeSelection(SelectionShapeId);
         }
     }
 }

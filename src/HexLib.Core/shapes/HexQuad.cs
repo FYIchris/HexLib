@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 
 namespace HexLib.Core
@@ -12,56 +13,74 @@ namespace HexLib.Core
     /// </remarks>
     public class HexQuad(HexShapeId id) : HexShape(id)
     {
-        private readonly List<HexLine> _lines = [];
-
         public HexQuad() : this(HexShapeId.NewId) { }
 
         public override bool Update(HexLayout layout)
         {
             Hexes.Clear();
             Extent.Clear();
-            _lines.Clear();
 
             //Check shape is valid
             if (EndLocation is null) return false;
-
             var endLoc = (PointD)EndLocation;
 
-            //exit early if small (1 hex)
             var startHex = layout.GetActualHex(StartLocation);
-            var endHex = layout.GetActualHex(endLoc);
+            var endHex = layout.GetHexCoordinates(endLoc);
             if (startHex is null) return false;
 
-            if (endHex is not null && startHex == endHex)
+            //exit early if small (1 hex)
+            if (startHex.Coordinates == endHex)
             {
                 Hexes.Add(startHex);
                 return true;
             }
 
-            //Find other two points
-            var deltaX = endLoc.X - StartLocation.X;
-            var deltaY = endLoc.Y - StartLocation.Y;
+            var delta = endLoc - StartLocation;
+            var hexStyle = layout.HexStyle;
+            var width = delta.X / (hexStyle == Hex.Style.FlatTop ? layout.HexWidth * 0.75 : layout.HexWidth);
+            var height = delta.Y / (hexStyle == Hex.Style.FlatTop ? layout.HexHeight : layout.HexHeight * 0.75);
+            var area = GetArea(hexStyle, startHex, (width, height));
 
-            PointD point2 = new(StartLocation.X + deltaX, StartLocation.Y);
-            PointD point4 = new(StartLocation.X, StartLocation.Y + deltaY);
-            List<PointD> points = [StartLocation, point2, endLoc, point4];
-
-            //Populate lines
-            for (int i = 0; i < 4; i++)
+            foreach(var hex in area)
             {
-                _lines.Add(new(HexShapeId.Empty)
+                Extent.Add(hex);
+                if (layout.ContainsHex(hex))
                 {
-                    StartLocation = points[i],
-                    EndLocation = i > 2 ? points[0] : points[i + 1]
-                });
-            }
-
-            foreach (var line in _lines)
-            {
-                line.Update(layout);
-                Hexes.AddRange(line.GetHexes());
+                    Hexes.Add(layout.GetActualHex(hex));
+                }
             }
             return true;
         }
+
+        public static List<HexCoordinates> GetArea(Hex.Style hexStyle,
+                                           IHexCoordinates origin,
+                                           PointD size)
+        {
+            //Flat top: A is each column, B is each row
+            //Point top: A is each row, B is each column
+            var startA = hexStyle == Hex.Style.FlatTop ? origin.Q : origin.R;
+            var startB = hexStyle == Hex.Style.FlatTop ? origin.R : origin.Q;
+
+            var maxA = Math.Floor(hexStyle == Hex.Style.FlatTop ? size.X : size.Y) + startA;
+            var maxB = Math.Floor(hexStyle == Hex.Style.FlatTop ? size.Y : size.X) + startB;
+
+            List<HexCoordinates> results = [];
+
+            double offsetD = 0.0;
+            for (int a = startA; a <= maxA; a++)
+            {
+                int offset = (int)Math.Floor(offsetD);
+                for (int b = startB - offset; b <= maxB - offset; b++)
+                {
+                    switch (hexStyle)
+                    {
+                        case Hex.Style.FlatTop: results.Add(new(a, b, -a - b)); break;
+                        case Hex.Style.PointyTop: results.Add(new(b, a, -b - a)); break;
+                    }
+                }
+                offsetD += 0.5;
+            }
+            return results;
+        }    
     }
 }

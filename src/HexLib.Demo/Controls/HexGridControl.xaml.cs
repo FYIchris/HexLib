@@ -1,4 +1,5 @@
-﻿using HexLib.Demo.ViewModels;
+﻿using HexLib.Core;
+using HexLib.Demo.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -29,10 +30,11 @@ namespace HexLib.Demo.Controls
         private bool _displayCoords;
         private bool _drawingSelection;
 
-        private Point _selectionStartPoint;
+        private PointD _selectionStartPoint;
+        private PointD _shapeStartLoc;
         private Shape? _selectionShape;
 
-        private Point _lastClick;
+        private Point? _lastClick;
 
         private void Main_Loaded(object sender, RoutedEventArgs e)
         {
@@ -44,7 +46,6 @@ namespace HexLib.Demo.Controls
         private void DrawGrid()
         {
             SelectionLayer.Children.Clear();
-            _viewModel.ClearShape();
             HexLayer.Children.Clear();
             foreach (var edge in _viewModel.HexEdges)
             {
@@ -70,22 +71,22 @@ namespace HexLib.Demo.Controls
         {
             await Task.Delay(50);
 
-            var loc = e.GetPosition(SelectionLayer);
+            var loc = PointToPointD(e.GetPosition(SelectionLayer));
 
-            //Drawing selection shape (start/stop)
             if (e.LeftButton == MouseButtonState.Pressed)
             {
-                if (!_drawingSelection && _viewModel.SelectModeState != HexGridVm.SelectMode.None)
+                if (!_drawingSelection && _viewModel.SelectMode != HexGridVm.Shape.None)
                 {
                     StartSelection(loc);
                 }
                 else if (_drawingSelection)
                 {
                     SelectionLayer.Children.Remove(_selectionShape);
-                    switch (_viewModel.SelectModeState)
+                    switch (_viewModel.SelectMode)
                     {
-                        case HexGridVm.SelectMode.Line: DrawLine(loc); break;
-                        case HexGridVm.SelectMode.Quad: DrawQuad(loc); break;
+                        case HexGridVm.Shape.Line: DrawLine(loc); break;
+                        case HexGridVm.Shape.Quad: DrawQuad(loc); break;
+                        case HexGridVm.Shape.Oval: DrawOval(loc); break;
                     }
                 }
             }
@@ -103,31 +104,39 @@ namespace HexLib.Demo.Controls
 
         private void HexLayer_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.LeftButton == MouseButtonState.Pressed) _lastClick = e.GetPosition(SelectionLayer);
+            if (e.LeftButton == MouseButtonState.Pressed && _lastClick is null) 
+            { 
+                _lastClick = e.GetPosition(SelectionLayer); 
+            }
         }
 
         private void HexLayer_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            var click = e.GetPosition(SelectionLayer);
+            var click = e.GetPosition(SelectionLayer); //TEST
             if (e.LeftButton == MouseButtonState.Released
-               && _lastClick == click
-               && _selectionShape is not null)
+                && _lastClick == e.GetPosition(SelectionLayer))
             {
                 _viewModel.ClearShape();
-                DrawHighlightedHexes();
+                //DrawHighlightedHexes();
                 _selectionShape = null;
             }
+            _lastClick = null;
+        }
+
+        private void DrawSelectionLayer()
+        {
+            SelectionLayer.Children.Clear();
+            DrawShape();
+            DrawHighlightedHexes();
         }
 
         private void DrawHighlightedHexes()
         {
-            SelectionLayer.Children.Clear();
-            var highlightEdges = _viewModel.CursorSelection.Union(_viewModel.ShapeSelection);
-            foreach (var edge in highlightEdges)
+            foreach (var edge in _viewModel.ShapeSelection)
             {
                 Line line = new()
                 {
-                    Stroke = new SolidColorBrush(Colors.Red),
+                    Stroke = new SolidColorBrush(Colors.Blue),
                     X1 = edge.A.X,
                     Y1 = edge.A.Y,
                     X2 = edge.B.X,
@@ -136,10 +145,25 @@ namespace HexLib.Demo.Controls
                 };
                 SelectionLayer.Children.Add(line);
             }
+            if (_selectionShape is null)
+            {
+                foreach (var edge in _viewModel.CursorSelection)
+                {
+                    Line line = new()
+                    {
+                        Stroke = new SolidColorBrush(Colors.Red),
+                        X1 = edge.A.X,
+                        Y1 = edge.A.Y,
+                        X2 = edge.B.X,
+                        Y2 = edge.B.Y,
+                        StrokeThickness = 1
+                    };
+                    SelectionLayer.Children.Add(line);
+                }
+            }
             if (_displayCoords) DisplayCoords();
         }
 
-        //Display/remove coordinates
         private void DisplayCoords(object sender, RoutedEventArgs e)
         {
             _displayCoords = true;
@@ -157,6 +181,7 @@ namespace HexLib.Demo.Controls
                 Canvas.SetLeft(txt, loc.Item1 - (length / 2));
                 Canvas.SetTop(txt, loc.Item2 - 10);
                 _coordinateDisplays.Add(txt);
+                txt.IsHitTestVisible = false;
             }
         }
 
@@ -174,8 +199,7 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        //Shape-based selection
-        private void StartSelection(Point location)
+        private void StartSelection(PointD location)
         {
             _drawingSelection = true;
             _selectionStartPoint = location;
@@ -185,54 +209,94 @@ namespace HexLib.Demo.Controls
         private void StopSelection()
         {
             SelectionLayer.Children.Remove(_selectionShape);
+            _selectionShape = null;
             _drawingSelection = false;
         }
 
-        private void DrawLine(Point location)
+        private void DrawLine(PointD mouseLoc)
         {
+            var snappedStartLoc = _viewModel.GetHexCentre(_selectionStartPoint);
+            var snappedEndLoc = _viewModel.GetHexCentre(mouseLoc);
             _selectionShape = new Line()
             {
                 Stroke = Brushes.Gray,
-                X1 = _selectionStartPoint.X,
-                Y1 = _selectionStartPoint.Y,
-                X2 = location.X,
-                Y2 = location.Y,
+                X1 = snappedStartLoc.X,
+                Y1 = snappedStartLoc.Y,
+                X2 = snappedEndLoc.X,
+                Y2 = snappedEndLoc.Y,
                 StrokeThickness = 0.5,
                 IsHitTestVisible = false
             };
-            SelectionLayer.Children.Add(_selectionShape);
-            _viewModel.AddShape(HexGridVm.Shape.Line, new(_selectionStartPoint.X, _selectionStartPoint.Y),
-                                                   new(location.X, location.Y));
+            _shapeStartLoc = (0, 0);
+            _viewModel.AddShape(HexGridVm.Shape.Line, snappedStartLoc, snappedEndLoc);
         }
 
-        private void DrawQuad(Point location)
+        private void DrawQuad(PointD location)
         {
+            var snappedStartLoc = _viewModel.GetHexCentre(_selectionStartPoint);
+            var snappedEndLoc = _viewModel.GetHexCentre(location);
             _selectionShape = new Rectangle()
             {
                 Stroke = Brushes.Gray,
-                Width = Math.Abs(location.X - _selectionStartPoint.X),
-                Height = Math.Abs(location.Y - _selectionStartPoint.Y),
+                Width = Math.Abs(snappedEndLoc.X - snappedStartLoc.X),
+                Height = Math.Abs(snappedEndLoc.Y - snappedStartLoc.Y),
                 Fill = Brushes.Transparent,
                 StrokeThickness = 0.5,
                 IsHitTestVisible = false
             };
-            SelectionLayer.Children.Add(_selectionShape);
-            Canvas.SetLeft(_selectionShape, Math.Min(_selectionStartPoint.X, location.X));
-            Canvas.SetTop(_selectionShape, Math.Min(_selectionStartPoint.Y, location.Y));
-            _viewModel.AddShape(HexGridVm.Shape.Quad, new(_selectionStartPoint.X, _selectionStartPoint.Y),
-                                                   new(location.X, location.Y));
+            _shapeStartLoc = (Math.Min(snappedStartLoc.X, snappedEndLoc.X), 
+                              Math.Min(snappedStartLoc.Y, snappedEndLoc.Y));
+            _viewModel.AddShape(HexGridVm.Shape.Quad, 
+                                _shapeStartLoc, 
+                                new(_shapeStartLoc.X + _selectionShape.Width, 
+                                    _shapeStartLoc.Y + _selectionShape.Height));
         }
 
-        //
+        private void DrawOval(PointD location)
+        {
+            var snappedStartLoc = _viewModel.GetHexCentre(_selectionStartPoint);
+            var snappedEndLoc = _viewModel.GetHexCentre(location);
+            var radius = snappedStartLoc.DistanceFrom(snappedEndLoc);
+            _selectionShape = new Ellipse()
+            {
+                Stroke = Brushes.Gray,
+                Width = radius * 2,
+                Height = radius * 2,
+                Fill = Brushes.Transparent,
+                StrokeThickness = 0.5,
+                IsHitTestVisible = false
+            };
+            _shapeStartLoc = (Math.Min(snappedStartLoc.X - radius, snappedEndLoc.X + radius),
+                              Math.Min(snappedStartLoc.Y - radius, snappedEndLoc.Y + radius));
+            _viewModel.AddShape(HexGridVm.Shape.Oval, 
+                                new(snappedStartLoc.X, snappedStartLoc.Y),
+                                snappedEndLoc);
+        }
+
+        private void DrawShape()
+        {
+            if (_selectionShape is null) return;
+            SelectionLayer.Children.Add(_selectionShape);
+            Canvas.SetLeft(_selectionShape, _shapeStartLoc.X);
+            Canvas.SetTop(_selectionShape, _shapeStartLoc.Y);
+            _selectionShape.IsHitTestVisible = false;
+        }
+
         private void Main_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             switch (e.PropertyName)
             {
-                case "HexEdges": DrawGrid(); break;
-                case "HighlightedHex":
-                case "SelectionShape":
-                    DrawHighlightedHexes(); break;
+                case nameof(HexGridVm.HexEdges): 
+                    DrawGrid(); break;
+                case nameof(HexGridVm.HighlightedHex):
+                case nameof(HexGridVm.SelectionShapeId):
+                    DrawSelectionLayer(); break;
             }
+        }
+
+        private PointD PointToPointD(Point point)
+        {
+            return new(point.X, point.Y);
         }
     }
 }

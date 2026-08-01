@@ -35,6 +35,16 @@ namespace HexLib.Core
         /// <returns> A PointD initialised to zero. </returns>
         public static PointD Default => new(0.0, 0.0);
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="other"></param>
+        /// <returns></returns>
+        public double DistanceFrom(PointD other)
+        {
+            return Math.Sqrt(Math.Pow(other.X - X,2) + Math.Pow(other.Y - Y,2));
+        }
+
         //Arithmatic
         #region arithmatic
         public static PointD Add(PointD left, PointD right)
@@ -90,6 +100,11 @@ namespace HexLib.Core
         public static implicit operator PointD(Point point)
         {
             return new PointD(point.X, point.Y);
+        }
+
+        public static implicit operator PointD((double, double) xy)
+        {
+            return new PointD(xy);
         }
     }
 }

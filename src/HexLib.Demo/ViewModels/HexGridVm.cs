@@ -13,7 +13,7 @@ namespace HexLib.Demo.ViewModels
     {
         protected override HexGrid Layout { get; }
 
-        #region selection bools        
+        #region selection bools
         private bool _selectLine;
         public bool SelectLine
         {
@@ -23,12 +23,14 @@ namespace HexLib.Demo.ViewModels
                 if (value == _selectLine) return;
                 _selectLine = value;
                 OnPropertyChanged(nameof(SelectLine));
-                if (value == true)
+                if (value)
                 {
+                    SelectOval = false;
                     SelectQuad = false;
-                    SelectModeState = SelectMode.Line;
+                    SelectMode = Shape.Line;
+                    HelpText = "Selecting line. Click & drag to draw.";
                 }
-                UpdateSelectMode();
+                UpdateSelectMode();                
             }
         }
 
@@ -41,27 +43,40 @@ namespace HexLib.Demo.ViewModels
                 if (value == _selectQuad) return;
                 _selectQuad = value;
                 OnPropertyChanged(nameof(SelectQuad));
-                if (value == true)
+                if (value)
                 {
                     SelectLine = false;
-                    SelectModeState = SelectMode.Quad;
+                    SelectOval = false;
+                    SelectMode = Shape.Quad;
+                    HelpText = "Selecting rectangle area. Click & drag to draw.";
                 }
                 UpdateSelectMode();
             }
         }
-        #endregion selection bools        
 
-        public enum SelectMode
+        private bool _selectOval;
+        public bool SelectOval
         {
-            None = 0,
-            Path = 1,
-            Line = 2,
-            Quad = 3,
-            Oval = 4,
+            get => _selectOval;
+            set
+            {
+                if (value == _selectOval) return;
+                _selectOval = value;
+                OnPropertyChanged(nameof(SelectOval));
+                if (value)
+                {
+                    SelectLine = false;
+                    SelectQuad = false;
+                    SelectMode = Shape.Oval;
+                    HelpText = "Selecting circle area. Click & drag to draw.";
+                }
+                UpdateSelectMode();
+            }
         }
+        #endregion selection bools
 
-        private SelectMode _selectMode;
-        public SelectMode SelectModeState
+        private Shape _selectMode;
+        public Shape SelectMode
         {
             get => _selectMode;
             set
@@ -73,16 +88,41 @@ namespace HexLib.Demo.ViewModels
         public ObservableCollection<HexEdge> ShapeSelection = [];
 
         private HexShapeId _selectionShape = HexShapeId.Empty;
-        public HexShapeId SelectionShape
+        public HexShapeId SelectionShapeId
         {
             get => _selectionShape;
             private set
             {
                 //if (value == _selectionShape) return;
                 _selectionShape = value;
-                UpdateShapeSelection();
+                OnPropertyChanged(nameof(SelectionShapeId));
+                //UpdateShapeSelection();
             }
         }
+
+        public string? HelpText
+        {
+            get => _helpText;
+            set
+            {
+                if (value == _helpText) return;
+                _helpText = value;
+                OnPropertyChanged(nameof(HelpText));
+            }
+        }
+        private string? _helpText;
+
+        public string? SelectedText
+        {
+            get => _selectedText;
+            set
+            {
+                if (value == _selectedText) return;
+                _selectedText = value;
+                OnPropertyChanged(nameof(SelectedText));
+            }
+        }
+        private string? _selectedText;
 
         public HexGridVm()
         {
@@ -106,6 +146,7 @@ namespace HexLib.Demo.ViewModels
             None = 0,
             Line = 1,
             Quad = 2,
+            Oval = 3,
         }
 
         public override void UpdateCursorSelection(double x, double y)
@@ -117,19 +158,21 @@ namespace HexLib.Demo.ViewModels
 
         public void ClearShape()
         {
-            SelectionShape = HexShapeId.Empty;
+            Layout.RemoveShape(SelectionShapeId);
+            SelectionShapeId = HexShapeId.Empty;
+            SelectedText = "";
         }
 
         public void AddShape(Shape shape, PointD start, PointD end)
         {
-            var id = SelectionShape == HexShapeId.Empty
-                ? HexShapeId.NewId
-                : SelectionShape;
+            ClearShape();
+            var id = HexShapeId.NewId;
 
             IHexShape newShape = shape switch
             {
                 Shape.Line => new HexLine(id),
                 Shape.Quad => new HexQuad(id),
+                Shape.Oval => new HexCircle(id),
                 _ => throw new NotImplementedException(),
             };
 
@@ -137,13 +180,12 @@ namespace HexLib.Demo.ViewModels
             newShape.EndLocation = end;
 
             Layout.AddShape(newShape);
-            SelectionShape = new(newShape.Id);
         }
 
-        public void UpdateShapeSelection()
+        public void UpdateShapeSelection(HexShapeId id)
         {
             ShapeSelection = [];
-            var shape = Layout.GetShape(_selectionShape);
+            var shape = Layout.GetShape(id);
             if (shape is null) return;
             var hexes = shape.GetHexes();
             foreach (var hex in hexes)
@@ -153,14 +195,34 @@ namespace HexLib.Demo.ViewModels
                     ShapeSelection.Add(edge);
                 }
             }
+            SelectionShapeId = id;
+            SelectedText = hexes.Count > 0 ? $"{hexes.Count} hexes selected" : "";
         }
 
         private void UpdateSelectMode()
         {
-            if (SelectLine == false &&
-                SelectQuad == false)
+            if (!SelectLine &&
+                !SelectQuad &&
+                !SelectOval)
             {
-                SelectModeState = SelectMode.None;
+                SelectMode = Shape.None;
+                HelpText = string.Empty;
+            }
+        }
+
+        public PointD GetHexCentre(PointD screenLoc)
+        {
+            return Layout.SnapToHex(screenLoc);
+        }
+
+        protected override void HexViewModel_HexLayoutChanged(object? sender,
+                                                              HexLayoutChangedEventArgs e)
+        {
+            base.HexViewModel_HexLayoutChanged(sender, e);
+            if (e.ChangeType == HexLayout.ChangeType.ShapesUpdated)
+            {
+                if (e.ShapesAdded.Count > 0) UpdateShapeSelection(e.ShapesAdded[0]);
+                if (e.ShapesRemoved.Count > 0) UpdateShapeSelection(e.ShapesRemoved[0]);
             }
         }
     }

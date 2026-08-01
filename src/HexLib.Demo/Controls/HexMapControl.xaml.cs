@@ -145,6 +145,7 @@ namespace HexLib.Demo.Controls
                 Canvas.SetLeft(txt, loc.Item1 - (length / 2));
                 Canvas.SetTop(txt, loc.Item2 - 10);
                 _coordinateDisplays.Add(txt);
+                txt.IsHitTestVisible = false;
             }
         }
 

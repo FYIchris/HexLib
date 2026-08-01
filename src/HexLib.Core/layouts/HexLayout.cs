@@ -659,6 +659,12 @@ namespace HexLib.Core
             }
             shape.Update(this);
             _shapes.Add(shape.ShapeId, shape);
+            HexLayoutChangedEventArgs args = new()
+            {
+                ChangeType = ChangeType.ShapesUpdated,
+                ShapesAdded = [shape.ShapeId]
+            };
+            OnHexLayoutChanged(args);
             return exists;
         }
         /// <summary>
@@ -684,6 +690,11 @@ namespace HexLib.Core
             {
                 shape.Update(this);
             }
+            HexLayoutChangedEventArgs args = new()
+            {
+                ChangeType = ChangeType.ShapesUpdated,
+            };
+            OnHexLayoutChanged(args);
         }
 
         /// <summary>
@@ -696,6 +707,26 @@ namespace HexLib.Core
         public IReadOnlyList<IHexShape> GetAllShapes()
         {
             return [.. _shapes.Values];
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public bool RemoveShape(HexShapeId id)
+        {
+            var res = _shapes.Remove(id);
+            if (res)
+            {
+                HexLayoutChangedEventArgs args = new()
+                {
+                    ChangeType = ChangeType.ShapesUpdated,
+                    ShapesRemoved = [id]
+                };
+                OnHexLayoutChanged(args);
+            }
+            return res;
         }
         #endregion shape methods
 
@@ -717,6 +748,14 @@ namespace HexLib.Core
             double x = HexSize.X * (Variables.F0 * coordinates.Q + Variables.F1 * coordinates.R);
             double y = HexSize.Y * (Variables.F2 * coordinates.Q + Variables.F3 * coordinates.R);
             return new(x + Layout.Origin.X, y + Layout.Origin.Y);
+        }
+
+        /// <summary>Snap x/y screen location to the nearest hex.</summary>
+        /// <param name="location"></param>
+        /// <returns>The x/y position of the centre point of the nearest hex.</returns>
+        public PointD SnapToHex(PointD location)
+        {
+            return GetHexLocation(GetHexCoordinates(location));
         }
 
         /// <summary>

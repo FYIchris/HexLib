@@ -1,7 +1,9 @@
-﻿using System.Configuration;
+﻿using HexLib.Demo.ViewModels;
+using System.Configuration;
 using System.Data;
+using System.Diagnostics;
+using System.Timers;
 using System.Windows;
-using HexLib.Demo.ViewModels;
 
 namespace HexLib.Demo
 {
@@ -17,6 +19,6 @@ namespace HexLib.Demo
             };
 
             main.Show();
-        }
+        }        
     }
 }

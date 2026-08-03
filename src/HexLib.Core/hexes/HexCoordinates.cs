@@ -32,11 +32,31 @@ namespace HexLib.Core
             return new(left.Q * right.Q, left.R * right.R, left.S * right.S);
         }
 
-        public static HexCoordinates operator +(IHexCoordinates left, IHexCoordinates right)
+        static HexCoordinates Add(IHexCoordinates left, (int, int, int) right)
+        {
+            return new(left.Q + right.Item1, left.R + right.Item2, left.S + right.Item3);
+        }
+        static HexCoordinates Subtract(IHexCoordinates left, (int, int, int) right)
+        {
+            return new(left.Q - right.Item1, left.R - right.Item2, left.S - right.Item3);
+        }
+        static HexCoordinates Multiply(IHexCoordinates left, (int, int, int) right)
+        {
+            return new(left.Q * right.Item1, left.R * right.Item2, left.S * right.Item3);
+        }
+
+        static HexCoordinates operator +(IHexCoordinates left, IHexCoordinates right)
                                               => Add(left, right);
-        public static HexCoordinates operator -(IHexCoordinates left, IHexCoordinates right)
+        static HexCoordinates operator -(IHexCoordinates left, IHexCoordinates right)
                                               => Subtract(left, right);
-        public static HexCoordinates operator *(IHexCoordinates left, IHexCoordinates right)
+        static HexCoordinates operator *(IHexCoordinates left, IHexCoordinates right)
+                                              => Multiply(left, right);
+
+        static HexCoordinates operator +(IHexCoordinates left, (int, int, int) right)
+                                              => Add(left, right);
+        static HexCoordinates operator -(IHexCoordinates left, (int, int, int) right)
+                                              => Subtract(left, right);
+        static HexCoordinates operator *(IHexCoordinates left, (int, int, int) right)
                                               => Multiply(left, right);
         #endregion arithmatic
     }
@@ -147,6 +167,7 @@ namespace HexLib.Core
         public static HexCoordinates operator *(HexCoordinates left, HexCoordinates right)
                                               => Multiply(left, right);
 
+        //TODO: Remove new declarations below
         public static HexCoordinates operator +(HexCoordinates left, (int, int, int) right)
                                               => Add(left, new HexCoordinates(right));
         public static HexCoordinates operator -(HexCoordinates left, (int, int, int) right)

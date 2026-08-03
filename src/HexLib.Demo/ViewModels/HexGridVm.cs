@@ -183,9 +183,9 @@ namespace HexLib.Demo.ViewModels
 
             IHexShape newShape = shape switch
             {
-                Shape.Line => new HexLine(id),
-                Shape.Quad => new HexQuad(id),
-                Shape.Oval => new HexCircle(id),
+                Shape.Line => new HexLine(id, Layout),
+                Shape.Quad => new HexQuad(id, Layout),
+                Shape.Oval => new HexCircle(id, Layout),
                 _ => throw new NotImplementedException(),
             };
 
@@ -200,9 +200,9 @@ namespace HexLib.Demo.ViewModels
             ShapeSelection = [];
             var shape = Layout.GetShape(id);
             if (shape is null) return;
-            IReadOnlyCollection<Hex> hexes = ShowPerimeter && shape is HexCircle circle
-                ? circle.Perimeter
-                : shape.GetHexes();
+            IReadOnlyCollection<Hex> hexes = ShowPerimeter && shape is IHex2dShape shape2d
+                ? shape2d.Perimeter
+                : shape.Hexes;
             AddEdges(hexes);
             SelectionShapeId = id;
             SelectedText = hexes.Count > 0 ? $"{hexes.Count} hexes selected" : "";

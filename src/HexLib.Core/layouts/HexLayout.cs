@@ -658,7 +658,7 @@ namespace HexLib.Core
                 _shapes.Remove(shape.ShapeId);
                 exists = true;
             }
-            shape.Update(this);
+            shape.Update();
             _shapes.Add(shape.ShapeId, shape);
             HexLayoutChangedEventArgs args = new()
             {
@@ -689,7 +689,7 @@ namespace HexLib.Core
         {
             foreach (var shape in _shapes.Values)
             {
-                shape.Update(this);
+                shape.Update();
             }
             HexLayoutChangedEventArgs args = new()
             {

@@ -5,56 +5,44 @@ using System.Text;
 
 namespace HexLib.Core
 {
-    /// <summary>
-    /// A <see cref="HexShape"/> representing a rectangle.
-    /// </summary>
-    /// <remarks>
-    /// Currently only returns an outline of a rectangle. This is expected to change in the future.
-    /// </remarks>
-    public class HexQuad(HexShapeId id) : HexShape(id)
+    /// <summary>A <see cref="HexShape"/> representing a rectangle.</summary>
+    public class HexQuad(HexShapeId id, HexLayout layout) : Hex2dShape(id, layout), IHex2dShape
     {
-        public HexQuad() : this(HexShapeId.NewId) { }
+        public HexQuad(HexLayout layout) : this(HexShapeId.NewId, layout) { }
 
-        public override bool Update(HexLayout layout)
+        public override bool Update()
         {
-            Hexes.Clear();
-            Extent.Clear();
+            Clear();
 
             //Check shape is valid
             if (EndLocation is null) return false;
             var endLoc = (PointD)EndLocation;
 
-            var startHex = layout.GetActualHex(StartLocation);
-            var endHex = layout.GetHexCoordinates(endLoc);
+            var startHex = _layout.GetActualHex(StartLocation);
+            var endHex = _layout.GetHexCoordinates(endLoc);
             if (startHex is null) return false;
 
             //exit early if small (1 hex)
             if (startHex.Coordinates == endHex)
             {
-                Hexes.Add(startHex);
+                _interior.Add(startHex);
+                _perimeter.Add(startHex);
                 return true;
             }
 
             var delta = endLoc - StartLocation;
-            var hexStyle = layout.HexStyle;
-            var width = delta.X / (hexStyle == Hex.Style.FlatTop ? layout.HexWidth * 0.75 : layout.HexWidth);
-            var height = delta.Y / (hexStyle == Hex.Style.FlatTop ? layout.HexHeight : layout.HexHeight * 0.75);
-            var area = GetArea(hexStyle, startHex, (width, height));
-
-            foreach(var hex in area)
-            {
-                Extent.Add(hex);
-                if (layout.ContainsHex(hex))
-                {
-                    Hexes.Add(layout.GetActualHex(hex));
-                }
-            }
+            var hexStyle = _layout.HexStyle;
+            var width = delta.X / (hexStyle == Hex.Style.FlatTop ? _layout.HexWidth * 0.75 : _layout.HexWidth);
+            var height = delta.Y / (hexStyle == Hex.Style.FlatTop ? _layout.HexHeight : _layout.HexHeight * 0.75);
+            GetQuad(hexStyle, startHex, (width, height), AddPerimeter, AddInterior);
             return true;
-        }
+        }       
 
-        public static List<HexCoordinates> GetArea(Hex.Style hexStyle,
-                                           IHexCoordinates origin,
-                                           PointD size)
+        private static void GetQuad(Hex.Style hexStyle,
+                                    IHexCoordinates origin,
+                                    PointD size,
+                                    Action<HexCoordinates> addPerimeter,
+                                    Action<HexCoordinates> addInterior)
         {
             //Flat top: A is each column, B is each row
             //Point top: A is each row, B is each column
@@ -64,23 +52,37 @@ namespace HexLib.Core
             var maxA = Math.Floor(hexStyle == Hex.Style.FlatTop ? size.X : size.Y) + startA;
             var maxB = Math.Floor(hexStyle == Hex.Style.FlatTop ? size.Y : size.X) + startB;
 
-            List<HexCoordinates> results = [];
-
             double offsetD = 0.0;
             for (int a = startA; a <= maxA; a++)
             {
                 int offset = (int)Math.Floor(offsetD);
                 for (int b = startB - offset; b <= maxB - offset; b++)
                 {
-                    switch (hexStyle)
+                    HexCoordinates hex = hexStyle switch
                     {
-                        case Hex.Style.FlatTop: results.Add(new(a, b, -a - b)); break;
-                        case Hex.Style.PointyTop: results.Add(new(b, a, -b - a)); break;
+                        Hex.Style.FlatTop => new(a, b, -a - b),
+                        Hex.Style.PointyTop => new(b, a, -b - a),
+                        _ => throw new NotImplementedException()
+                    };
+
+                    if (a == startA || a == maxA 
+                     || b == startB - offset || b == maxB - offset) 
+                    {
+                        addPerimeter(hex); 
                     }
+                    else addInterior(hex);
                 }
                 offsetD += 0.5;
             }
-            return results;
+        }
+
+        public static IReadOnlyList<HexCoordinates> GetArea(Hex.Style hexStyle,
+                                                            IHexCoordinates origin,
+                                                            PointD size)
+        {
+            List<HexCoordinates> area = [];
+            GetQuad(hexStyle, origin, size, (h)=> area.Add(h), (h)=> area.Add(h));
+            return area;
         }    
     }
 }

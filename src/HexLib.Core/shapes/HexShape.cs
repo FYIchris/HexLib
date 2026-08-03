@@ -1,12 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 
 namespace HexLib.Core
 {
-    /// <summary>
-    /// An Id class for <see cref="HexShape"/>s.
-    /// </summary>
+    /// <summary>An Id class for <see cref="HexShape"/>s.</summary>
     /// <remarks>
     /// Effectively a wrapper for <see cref="Guid"/>, providing type safety for the HexShape class.
     /// </remarks>
@@ -18,9 +17,7 @@ namespace HexLib.Core
         public static HexShapeId Empty { get => new(Guid.Empty); }
     }
 
-    /// <summary>
-    /// Interface for all HexShapes.
-    /// </summary>
+    /// <summary>Base interface for all HexShapes.</summary>
     public interface IHexShape
     {
         Guid Id { get; }
@@ -32,7 +29,7 @@ namespace HexLib.Core
         /// <returns>
         /// True if the shape is in a valid state and successfully updated. Otherwise, false.
         /// </returns>
-        bool Update(HexLayout layout);
+        bool Update();
         /// <summary>
         /// Gets the hexes that the shape consists of.
         /// </summary>
@@ -40,16 +37,35 @@ namespace HexLib.Core
         /// A collection containing all the actual hexes that compose the shape, if any exist.
         /// Otherwise, an empty collection.
         /// </returns>
-        IReadOnlyCollection<Hex> GetHexes();
+        IReadOnlyList<Hex> Hexes { get; }
+        /// <summary>Gets the hex coordinates that the shape consists of.</summary>
+        /// <returns>
+        /// A collection containing all the hex coordinates that compose the shape, whether those
+        /// hexes exist on the layout or not.
+        /// </returns>
+        IReadOnlyList<HexCoordinates> Extent { get; }
         public PointD StartLocation { get; set; }
         public PointD? EndLocation { get; set; }
     }
 
-    /// <summary>
-    /// An abstract class that all shapes derive from.
-    /// </summary>   
-    public abstract class HexShape(HexShapeId id) : IHexShape
+    public interface IHex2dShape : IHexShape
     {
+        /// <summary>The outside width and height of the shape, in points.</summary>
+        PointD Boundary { get; }
+        /// <summary>The outside width and height of the shape, in hexes.</summary>
+        Point Size { get; }
+        /// <summary>A collection of hexes describing the outer border of the shape.</summary>
+        IReadOnlyList<Hex> Perimeter { get; }
+
+        static abstract IReadOnlyList<HexCoordinates> GetArea(Hex.Style hexStyle,
+                                                              IHexCoordinates origin,
+                                                              PointD size);
+    }
+
+    /// <summary>An abstract class that all hex shapes derive from.</summary>   
+    public abstract class HexShape(HexShapeId id, HexLayout layout) : IHexShape
+    {
+        protected readonly HexLayout _layout = layout;
         public HexCoordinates? StartHex { get; protected set; }
         public HexCoordinates? EndHex { get; protected set; }
         public PointD StartLocation { get; set; } = PointD.Default;
@@ -58,24 +74,62 @@ namespace HexLib.Core
         public HexShapeId ShapeId { get; private set; } = id;
         public Guid Id { get => ShapeId.Value; }
 
-        //The actual hexes that constitute the area of the shape
-        protected virtual List<Hex> Hexes { get; } = [];
+        public abstract IReadOnlyList<Hex> Hexes { get; }   
+        
+        public virtual IReadOnlyList<HexCoordinates> Extent { get => [.. _extent]; }
 
-        //The area on the grid covered by the shape ,whether there are hexes there or not
-        protected HashSet<HexCoordinates> Extent { get; } = [];
+        protected HashSet<HexCoordinates> _extent = [];
 
-        protected HexShape() : this(HexShapeId.NewId) { }
+        protected HexShape(HexLayout layout) : this(HexShapeId.NewId, layout) { }
 
-        public abstract bool Update(HexLayout layout);
+        public abstract bool Update(); //TODO: subscribe to HexLayoutChanged. Automatic updates.
+        protected abstract void Clear();
+    }
 
-        public virtual IReadOnlyCollection<Hex> GetHexes()
+    public abstract class Hex1dShape(HexShapeId id, HexLayout layout) : HexShape(id, layout)
+    {
+        protected HashSet<Hex> _hexes = [];
+        public override IReadOnlyList<Hex> Hexes { get => [.. _hexes]; }
+        protected override void Clear()
         {
-            return [.. Hexes];
+            _hexes.Clear();
+            _extent.Clear();
+        }
+    }
+
+    public abstract class Hex2dShape(HexShapeId id, HexLayout layout) : HexShape(id, layout)                                                                        
+    {
+        public PointD Boundary { get; private set; }
+        public Point Size { get; private set; }
+
+        protected HashSet<Hex> _interior = [];
+        protected HashSet<Hex> _perimeter = [];
+        public IReadOnlyList<Hex> Perimeter { get => [.. _perimeter]; }
+        public override IReadOnlyList<Hex> Hexes { get => [.. _perimeter.Union(_interior)]; }
+
+        protected override void Clear()
+        {
+            _interior.Clear();
+            _perimeter.Clear();
+            _extent.Clear();
         }
 
-        public virtual IReadOnlyCollection<HexCoordinates> GetExtent()
+        protected virtual void AddPerimeter(HexCoordinates hex)
         {
-            return [.. Extent];
+            _extent.Add(hex);
+            if (_layout.ContainsHex(hex))
+            {
+                _perimeter.Add(_layout.GetActualHex(hex));
+            }
+        }
+
+        protected virtual void AddInterior(HexCoordinates hex)
+        {
+            _extent.Add(hex);
+            if (_layout.ContainsHex(hex))
+            {
+                _interior.Add(_layout.GetActualHex(hex));
+            }
         }
     }
 }

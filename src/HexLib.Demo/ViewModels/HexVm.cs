@@ -57,6 +57,7 @@ namespace HexLib.Demo.ViewModels
                 if (Int32.TryParse(value, out var intVal))
                 {
                     if (intVal < 1 || _layoutSize.X == intVal) return;
+                    _layoutSize.X = intVal;
                     OnPropertyChanged(nameof(LayoutSizeX));
                     Layout.Size = new PointD(intVal, Layout.Size.Y);
                 }

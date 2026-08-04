@@ -68,7 +68,7 @@ namespace HexLib.Core
                     if (a == startA || a == maxA 
                      || b == startB - offset || b == maxB - offset) 
                     {
-                        addPerimeter(hex); 
+                        addPerimeter(hex);
                     }
                     else addInterior(hex);
                 }

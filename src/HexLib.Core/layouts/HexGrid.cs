@@ -21,16 +21,10 @@ namespace HexLib.Core
             Redraw();
         }
 
-        protected override void RedrawLayout(HexLayoutChangedEventArgs args)
+        protected override void RedrawHexes()
         {
-            ClearLayout(false);
-            Fill();
-            DrawEdges();
-            OnHexLayoutChanged(args);
-        }
+            ClearHexes();
 
-        private void Fill()
-        {
             //TODO: add hexes removed & added to eventargs, if passed
             //a = top/bottom for pointy, left/right for flat
             //b = left/right for point, top/bottom for flat

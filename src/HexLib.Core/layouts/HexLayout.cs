@@ -367,7 +367,7 @@ namespace HexLib.Core
         {            
             RedrawHexes();
             RedrawEdges();
-            UpdateShapes();
+            UpdateShapes(false);
             OnHexLayoutChanged(args);
         }
 
@@ -685,12 +685,13 @@ namespace HexLib.Core
         /// Updates each <see cref="HexShape"/> in the layout according to the <c>HexLayout</c>'s
         /// current properties.
         /// </summary>
-        public void UpdateShapes()
+        public void UpdateShapes(bool update=true)
         {
             foreach (var shape in _shapes.Values)
             {
                 shape.Update();
             }
+            if (!update) return;
             HexLayoutChangedEventArgs args = new()
             {
                 ChangeType = ChangeType.ShapesUpdated,

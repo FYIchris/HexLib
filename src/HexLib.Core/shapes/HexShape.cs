@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Text;
 
@@ -66,7 +67,7 @@ namespace HexLib.Core
     public abstract class HexShape(HexShapeId id, HexLayout layout) : IHexShape
     {
         protected readonly HexLayout _layout = layout;
-        public HexCoordinates? StartHex { get; protected set; }
+        public HexCoordinates? StartHex { get; protected set; } //TODO: make this public set
         public HexCoordinates? EndHex { get; protected set; }
         public PointD StartLocation { get; set; } = PointD.Default;
         public PointD? EndLocation { get; set; }
@@ -88,7 +89,7 @@ namespace HexLib.Core
 
     public abstract class Hex1dShape(HexShapeId id, HexLayout layout) : HexShape(id, layout)
     {
-        protected HashSet<Hex> _hexes = [];
+        protected abstract ICollection<Hex> _hexes { get; }
         public override IReadOnlyList<Hex> Hexes { get => [.. _hexes]; }
         protected override void Clear()
         {

@@ -12,6 +12,8 @@ namespace HexLib.Core
     {
         public HexLine(HexLayout layout) : this(HexShapeId.NewId, layout) { }
 
+        protected override HashSet<Hex> _hexes { get; } = [];
+
         public override bool Update()
         {
             Clear();

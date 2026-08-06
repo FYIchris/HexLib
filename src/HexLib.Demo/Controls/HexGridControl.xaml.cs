@@ -229,7 +229,7 @@ namespace HexLib.Demo.Controls
                 StrokeThickness = 0.5,
                 IsHitTestVisible = false
             };
-            _shapeStartLoc = (0, 0);
+            _shapeStartLoc = (PointD)(0, 0);
             _viewModel.AddShape(HexGridVm.Shape.Line, snappedStartLoc, snappedEndLoc);
         }
 
@@ -246,8 +246,8 @@ namespace HexLib.Demo.Controls
                 StrokeThickness = 0.5,
                 IsHitTestVisible = false
             };
-            _shapeStartLoc = (Math.Min(snappedStartLoc.X, snappedEndLoc.X), 
-                              Math.Min(snappedStartLoc.Y, snappedEndLoc.Y));
+            _shapeStartLoc = (PointD)(Math.Min(snappedStartLoc.X, snappedEndLoc.X), 
+                                      Math.Min(snappedStartLoc.Y, snappedEndLoc.Y));
             _viewModel.AddShape(HexGridVm.Shape.Quad, 
                                 _shapeStartLoc, 
                                 new(_shapeStartLoc.X + _selectionShape.Width, 
@@ -268,8 +268,8 @@ namespace HexLib.Demo.Controls
                 StrokeThickness = 0.5,
                 IsHitTestVisible = false
             };
-            _shapeStartLoc = (Math.Min(snappedStartLoc.X - radius, snappedEndLoc.X + radius),
-                              Math.Min(snappedStartLoc.Y - radius, snappedEndLoc.Y + radius));
+            _shapeStartLoc = (PointD)(Math.Min(snappedStartLoc.X - radius, snappedEndLoc.X + radius),
+                                      Math.Min(snappedStartLoc.Y - radius, snappedEndLoc.Y + radius));
             _viewModel.AddShape(HexGridVm.Shape.Oval, 
                                 new(snappedStartLoc.X, snappedStartLoc.Y),
                                 snappedEndLoc);

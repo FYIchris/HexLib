@@ -128,28 +128,37 @@ namespace HexLib.Core
 
         private Dictionary<HexCoordinates, int> GetDirections()
         {
-            return _style switch
+            Dictionary<HexCoordinates, int> dict = [];
+            RotatingList<HexCoordinates> dirs = [.. Hex.Directions];
+            if (_style == Hex.Style.PointyTop) dirs.Rotate();
+            for(int i = 0; i < 6; i++)
             {
-                Hex.Style.FlatTop => new()
-                {
-                    { new HexCoordinates(1, -1, 0), 0},
-                    { new HexCoordinates(1, 0, -1), 1},
-                    { new HexCoordinates(0, 1, -1), 2},
-                    { new HexCoordinates(-1, 1, 0), 3},
-                    { new HexCoordinates(-1, 0, 1), 4},
-                    { new HexCoordinates(0, -1, 1), 5},
-                },
-                Hex.Style.PointyTop => new()
-                {
-                    { new HexCoordinates(1, 0, -1), 0},
-                    { new HexCoordinates(0, 1, -1), 1},
-                    { new HexCoordinates(-1, 1, 0), 2},
-                    { new HexCoordinates(-1, 0, 1), 3},
-                    { new HexCoordinates(0, -1, 1), 4},
-                    { new HexCoordinates(1, -1, 0), 5},
-                },
-                _ => [],
-            };
+                dict.Add(dirs[i], i);
+            }
+            return dict;
+
+            //return _style switch
+            //{
+            //    Hex.Style.FlatTop => new()
+            //    {
+            //        { Hex.Directions[0], 0},
+            //        { Hex.Directions[1], 1},
+            //        { Hex.Directions[2], 2},
+            //        { Hex.Directions[3], 3},
+            //        { Hex.Directions[4], 4},
+            //        { Hex.Directions[5], 5},
+            //    },
+            //    Hex.Style.PointyTop => new()
+            //    {
+            //        { Hex.Directions[1], 0},
+            //        { Hex.Directions[2], 1},
+            //        { Hex.Directions[3], 2},
+            //        { Hex.Directions[4], 3},
+            //        { Hex.Directions[5], 4},
+            //        { Hex.Directions[0], 5},
+            //    },
+            //    _ => [],
+            //};
         }
     }
 }

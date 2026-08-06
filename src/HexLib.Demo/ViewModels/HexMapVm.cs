@@ -1,6 +1,7 @@
 ﻿using HexLib.Core;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing;
 using System.Text;
@@ -12,6 +13,8 @@ namespace HexLib.Demo.ViewModels
         protected override HexMap Layout { get; }
 
         public readonly HashSet<HexCoordinates> CurrentHexes = [];
+
+        public ObservableCollection<HexEdge> NearestHexEdges = [];
 
         private bool _lastHexToggleSuccessful;
         public bool LastHexToggleSuccessful
@@ -49,6 +52,30 @@ namespace HexLib.Demo.ViewModels
         }
         private PointD _boundarySize;
 
+        public (Hex?, Hex?) Path
+        {
+            get => _path;
+            set
+            {
+                if (_path == value) return;
+                _path = value;
+                OnPropertyChanged(nameof(Path));
+                PathHexEdges = [];
+                if (value.Item1 == null || value.Item2 == null) return;
+                var path = Layout.GetPath(value.Item1, value.Item2);
+                foreach(var hex in path)
+                {
+                    foreach(var edge in Layout.GetActualHexEdges(hex))
+                    {
+                        PathHexEdges.Add(edge);
+                    }
+                }
+            }
+        }
+        private (Hex?, Hex?) _path;
+
+        public ObservableCollection<HexEdge> PathHexEdges = [];
+
         public bool ContainsHighlightedHex
         {
             get => HighlightedHex is not null && CurrentHexes.Contains(HighlightedHex);
@@ -63,16 +90,28 @@ namespace HexLib.Demo.ViewModels
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
 
-            HexLayoutConfig config = new(_hexSize, _layoutSize, Hex.Units.Points, style, origin);
+            HexLayoutConfig config = new((PointD)_hexSize, (PointD)_layoutSize, Hex.Units.Points, style, (PointD)origin);
 
             Layout = new(config);
 
-            Layout.Origin = _origin;
+            Layout.Origin = (PointD)_origin;
 
             _boundaryOrigin = Layout.Boundary.Origin;
             _boundarySize = Layout.Boundary.Size;
 
             Layout.HexLayoutChanged += HexViewModel_HexLayoutChanged;
+        }
+
+        public void CreatePath()
+        {
+            if (HighlightedHex is not null && Layout.TryGetHex(HighlightedHex, out var hex))
+            {
+                if (Path.Item1 is null)
+                {
+                    Path = (hex, null);
+                }
+                else Path = (Path.Item1, hex);
+            }
         }
 
         public void ToggleHex()
@@ -82,7 +121,27 @@ namespace HexLib.Demo.ViewModels
 
         public override void UpdateCursorSelection(double x, double y)
         {
-            HighlightedHex = Layout.GetHexCoordinates(x, y);
+            HighlightedHex = Layout.GetHexCoordinates(new(x, y));
+        }
+
+        public void UpdateNearestHexes(PointD loc)
+        {
+            var nearestHexes = Layout.GetNearestHexes(loc);
+            if (nearestHexes.Count == 1 
+                && nearestHexes[0].Coordinates == HighlightedHex) 
+            {
+                NearestHexEdges.Clear();
+                return; 
+            }
+            HashSet<HexEdge> edges = [];
+            foreach (var hex in nearestHexes)
+            {
+                foreach(var edge in Layout.GetHexEdges(hex))
+                {
+                    edges.Add(edge);
+                }
+            }
+            NearestHexEdges = new(edges);
         }
 
         public void RedrawBoundary(PointD origin, PointD size)

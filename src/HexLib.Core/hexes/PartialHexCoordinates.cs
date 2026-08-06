@@ -11,37 +11,17 @@ namespace HexLib.Core
     /// Follows many of the same invariants, arithmatic, and constructor overloading as 
     /// HexCoordinates.
     /// </remarks>
-    public class PartialHexCoordinates : IEquatable<PartialHexCoordinates>
+    public class PartialHexCoordinates : IEquatable<PartialHexCoordinates>, IHexCoordinates
     {
-        private double _q;
-        public double Q
-        {
-            get => _q;
-            set
-            {
-                if (ValidCoordinates(value, R, S)) _q = value;
-            }
-        }
+        public double Qp { get; }
+        public double Rp { get; }
+        public double Sp { get; }
 
-        private double _r;
-        public double R
-        {
-            get => _r;
-            set
-            {
-                if (ValidCoordinates(Q, value, S)) _r = value;
-            }
-        }
+        public int Q { get => Coordinates.Q; }
+        public int R { get => Coordinates.R; }
+        public int S { get => Coordinates.S; }
 
-        private double _s;
-        public double S
-        {
-            get => _s;
-            set
-            {
-                if (ValidCoordinates(Q, R, value)) _s = value;
-            }
-        }
+        public HexCoordinates Coordinates { get; }
 
         //Constructors ============================================================================
         #region ctors
@@ -49,14 +29,16 @@ namespace HexLib.Core
         {
             if (ValidCoordinates(q, r, s))
             {
-                _q = q;
-                _r = r;
-                _s = s;
+                Qp = q;
+                Rp = r;
+                Sp = s;
             }
+            Coordinates = Round();
         }
 
-        public PartialHexCoordinates((double, double, double) qrs)
-            : this(qrs.Item1, qrs.Item2, qrs.Item3) { }
+        public PartialHexCoordinates((double, double, double) qrs) : this(qrs.Item1, 
+                                                                          qrs.Item2, 
+                                                                          qrs.Item3) { }
         public PartialHexCoordinates(double x, double y) : this(x, y, -x - y) { }
         public PartialHexCoordinates((double, double) xy) : this(xy.Item1, xy.Item2) { }
 
@@ -82,13 +64,13 @@ namespace HexLib.Core
         /// </returns>
         public HexCoordinates Round()
         {
-            (int, int, int) qrs = ((int)(Math.Round(Q)),
-                                   (int)(Math.Round(R)),
-                                   (int)(Math.Round(S)));
+            (int, int, int) qrs = ((int)(Math.Round(Qp)),
+                                   (int)(Math.Round(Rp)),
+                                   (int)(Math.Round(Sp)));
 
-            (double, double, double) qrsDiff = (Math.Abs(qrs.Item1 - Q),
-                                                Math.Abs(qrs.Item2 - R),
-                                                Math.Abs(qrs.Item3 - S));
+            (double, double, double) qrsDiff = (Math.Abs(qrs.Item1 - Qp),
+                                                Math.Abs(qrs.Item2 - Rp),
+                                                Math.Abs(qrs.Item3 - Sp));
 
             if (qrsDiff.Item1 > qrsDiff.Item2 && qrsDiff.Item1 > qrsDiff.Item3)
             {
@@ -107,6 +89,12 @@ namespace HexLib.Core
             }
             return new(qrs);
         }
+
+        public List<int> GetCoordinates()
+        {
+            var coords = Coordinates;
+            return [coords.Q, coords.R, coords.S];
+        }
         #endregion public methods
 
         //Arithmatic ==============================================================================
@@ -114,17 +102,17 @@ namespace HexLib.Core
         public static PartialHexCoordinates Add(PartialHexCoordinates left,
                                                 PartialHexCoordinates right)
         {
-            return new(left.Q + right.Q, left.R + right.R, left.S + right.S);
+            return new(left.Qp + right.Qp, left.Rp + right.Rp, left.Sp + right.Sp);
         }
         public static PartialHexCoordinates Subtract(PartialHexCoordinates left,
                                                      PartialHexCoordinates right)
         {
-            return new(left.Q - right.Q, left.R - right.R, left.S - right.S);
+            return new(left.Qp - right.Qp, left.Rp - right.Rp, left.Sp - right.Sp);
         }
         public static PartialHexCoordinates Multiply(PartialHexCoordinates left,
                                                      PartialHexCoordinates right)
         {
-            return new(left.Q * right.Q, left.R * right.R, left.S * right.S);
+            return new(left.Qp * right.Qp, left.Rp * right.Rp, left.Sp * right.Sp);
         }
 
         public static PartialHexCoordinates operator +(PartialHexCoordinates left,
@@ -180,14 +168,15 @@ namespace HexLib.Core
                                                     && this.Equals(other);
 
         public bool Equals(PartialHexCoordinates? other) => other is not null &&
-                                   Math.Round(Q, 8) == Math.Round(other.Q, 8) &&
-                                   Math.Round(R, 8) == Math.Round(other.R, 8) &&
-                                   Math.Round(S, 8) == Math.Round(other.S, 8);
-        public override int GetHashCode() => (Q, R, S).GetHashCode();
+                                   Math.Round(Qp, 8) == Math.Round(other.Qp, 8) &&
+                                   Math.Round(Rp, 8) == Math.Round(other.Rp, 8) &&
+                                   Math.Round(Sp, 8) == Math.Round(other.Sp, 8);
+        public override int GetHashCode() => (Qp, Rp, Sp).GetHashCode();
         public static bool operator ==(PartialHexCoordinates lhs, PartialHexCoordinates rhs)
                                                                                 => lhs.Equals(rhs);
         public static bool operator !=(PartialHexCoordinates lhs, PartialHexCoordinates rhs)
                                                                                   => !(lhs == rhs);
         #endregion iEquatable
+        public override string ToString() => $"Partial hex coordinates q{Qp} r{Rp} s{Sp}";
     }
 }

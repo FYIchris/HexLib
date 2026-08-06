@@ -36,6 +36,15 @@ namespace HexLib.Core
         /// 
         /// </summary>
         public static Hex Default => new(HexCoordinates.Default);
+
+        public static readonly IReadOnlySet<HexCoordinates> Directions = 
+            new HashSet<HexCoordinates>(){ new(1, -1, 0),
+                                           new(1, 0, -1),
+                                           new(0, 1, -1),
+                                           new(-1, 1, 0),
+                                           new(-1, 0, 1),
+                                           new(0, -1, 1) };
+
         #endregion fields properties
 
         //Constructors ============================================================================
@@ -202,6 +211,10 @@ namespace HexLib.Core
                 ? new HexCoordinates(items[0], items[1], items[2])
                 : new HexCoordinates(-items[0], -items[1], -items[2]);
         }
+
+        public bool IsNeighbour(IHexCoordinates hc) => Coordinates.IsNeighbour(hc);        
+
+        public override string ToString() => $"Hex q{Q} r{R} s{S}";
         #endregion instance methods
 
         //Static methods ==========================================================================
@@ -241,8 +254,8 @@ namespace HexLib.Core
         /// a hex presumed to exist in the specified spot.        
         /// </returns>
         public static IReadOnlyList<PointD> GetCorners(PointD centre,
-                                                         PointD hexSize,
-                                                         HexVariables vars)
+                                                       PointD hexSize,
+                                                       HexVariables vars)
         {
             var corners = vars.CornerOffsets;
             List<PointD> result = [];
@@ -252,6 +265,11 @@ namespace HexLib.Core
                               (centre.Y + (corner.Y * hexSize.Y))));
             }
             return result;
+        }
+
+        public static explicit operator Hex(PartialHex pHex)
+        {
+            return pHex.Round();
         }
         #endregion static methods
 
@@ -311,11 +329,6 @@ namespace HexLib.Core
                                                         => Subtract(lhs, new HexCoordinates(rhs));
         public static HexCoordinates operator *(Hex lhs, Point rhs)
                                                         => Multiply(lhs, new HexCoordinates(rhs));
-
-        public static explicit operator Hex(PartialHex pHex)
-        {
-            return pHex.Round();
-        }
         #endregion arithmatic
 
         //IEquatable ==============================================================================
@@ -326,11 +339,14 @@ namespace HexLib.Core
         public bool Equals(Hex? other) => other is not null && Coordinates == other.Coordinates;
 
         public override int GetHashCode() => (Q, R, S).GetHashCode();
-        public static bool operator ==(Hex lhs, Hex rhs) => lhs.Equals(rhs);
-        public static bool operator !=(Hex lhs, Hex rhs) => !(lhs == rhs);
+        public static bool operator ==(Hex? lhs, Hex? rhs)
+        {
+            if (ReferenceEquals(lhs, rhs)) return true;
+            if (lhs is null || rhs is null) return false;
+            return lhs.Equals(rhs); 
+        }
+        public static bool operator !=(Hex? lhs, Hex? rhs) => !(lhs == rhs);
         #endregion iEquatable
-
-        public override string ToString() => $"Hex q{Q} r{R} s{S}";
     }
 
 }

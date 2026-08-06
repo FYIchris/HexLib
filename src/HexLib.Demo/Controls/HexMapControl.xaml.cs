@@ -29,9 +29,11 @@ namespace HexLib.Demo.Controls
 
         private bool _displayBoundary = true;
         private bool _displayCoords;
+        private bool _displayNearestHexes;
         private bool _hideCursorSelection;
         private bool _drawingBoundary;
         private bool _drawingBoundaryStarted;
+        private bool _drawingPath;
 
         private Point? _tempStartPos;
         private PointD? _boundaryStartPos;
@@ -87,8 +89,7 @@ namespace HexLib.Demo.Controls
 
         private void DrawHighlightedHexes()
         {
-            var highlightEdges = _viewModel.CursorSelection;
-            foreach (var edge in highlightEdges)
+            foreach (var edge in _viewModel.CursorSelection)
             {
                 Line line = new()
                 {
@@ -100,6 +101,38 @@ namespace HexLib.Demo.Controls
                     StrokeThickness = 0.5
                 };
                 UpdateLayer.Children.Add(line);
+            }
+            if (_drawingPath)
+            {
+                foreach (var edge in _viewModel.PathHexEdges)
+                {
+                    Line line = new()
+                    {
+                        Stroke = new SolidColorBrush(Colors.Yellow),
+                        X1 = edge.A.X,
+                        Y1 = edge.A.Y,
+                        X2 = edge.B.X,
+                        Y2 = edge.B.Y,
+                        StrokeThickness = 0.5
+                    };
+                    UpdateLayer.Children.Add(line);
+                }
+            }
+            if (_displayNearestHexes)
+            {
+                foreach (var edge in _viewModel.NearestHexEdges)
+                {
+                    Line line = new()
+                    {
+                        Stroke = new SolidColorBrush(Colors.Blue),
+                        X1 = edge.A.X,
+                        Y1 = edge.A.Y,
+                        X2 = edge.B.X,
+                        Y2 = edge.B.Y,
+                        StrokeThickness = 0.5
+                    };
+                    UpdateLayer.Children.Add(line);
+                }
             }
             if (_displayCoords) DisplayCoords();
         }
@@ -176,6 +209,16 @@ namespace HexLib.Demo.Controls
             DrawUpdateLayer();
         }
 
+        private void ShowNearestHexes(object sender, RoutedEventArgs e)
+        {
+            _displayNearestHexes = true;
+        }
+
+        private void HideNearestHexes(object sender, RoutedEventArgs e)
+        {
+            _displayNearestHexes = false;
+        }
+
         private void ControlPanel_MouseEnter(object sender, MouseEventArgs e)
         {
             HelpText.Text = string.Empty;
@@ -209,10 +252,16 @@ namespace HexLib.Demo.Controls
                 return;
             }
 
-            if (string.IsNullOrEmpty(HelpText.Text))
+            if (string.IsNullOrEmpty(HelpText.Text) && !_drawingPath)
             {
                 HelpText.Text = "Click to add or remove hex";
             }
+
+            if (_displayNearestHexes)
+            {
+                _viewModel.UpdateNearestHexes(PointToPointD(e.GetPosition(StaticLayer)));
+            }
+
             Mouse.OverrideCursor = Cursors.Hand;
             UpdateCursorSelection(e.GetPosition(StaticLayer));
         }
@@ -221,7 +270,16 @@ namespace HexLib.Demo.Controls
         {
             if (!_drawingBoundaryStarted && e.LeftButton == MouseButtonState.Released)
             {
-                _viewModel.ToggleHex();
+                if (_drawingPath)
+                {
+                    _viewModel.CreatePath();
+                    if (_viewModel.Path.Item2 == null)
+                    {
+                        HelpText.Text = "Click point B to complete the path";
+                    }
+                    else HelpText.Text = string.Empty;
+                }
+                else _viewModel.ToggleHex();
             }
         }
 
@@ -274,8 +332,6 @@ namespace HexLib.Demo.Controls
         private void UpdateCursorSelection(Point loc)
         {
             if (_hideCursorSelection) return;
-            //await Task.Delay(50);
-            //if (_hideCursorSelection) return;
             _viewModel.UpdateCursorSelection(loc.X, loc.Y);
         }
 
@@ -313,6 +369,18 @@ namespace HexLib.Demo.Controls
             _drawingBoundary = false;
         }
 
+        private void ShowPathBtn_Checked(object sender, RoutedEventArgs e)
+        {
+            HelpText.Text = "Click point A to begin path";
+            _drawingPath = true;
+        }
+
+        private void ShowPathBtn_Unchecked(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Path = (null, null);
+            _drawingPath = false;
+        }
+
         private void UserControl_KeyUp(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape && _drawingBoundary)
@@ -331,6 +399,11 @@ namespace HexLib.Demo.Controls
         {
 
             _viewModel.Rotate(false);
+        }
+
+        private PointD PointToPointD(Point point)
+        {
+            return new(point.X, point.Y);
         }
     }
 }

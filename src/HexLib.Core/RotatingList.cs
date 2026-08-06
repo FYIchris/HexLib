@@ -38,9 +38,9 @@ namespace HexLib.Core
         }
 
         public RotatingList() { }
-        public RotatingList(List<T> items)
+        public RotatingList(IReadOnlyList<T> items)
         {
-            _items = items;
+            _items.AddRange(items);
         }
 
         /// <summary>Returns the item at the specified index.</summary>

@@ -32,9 +32,13 @@ namespace HexLib.Core
 
             var delta = endLoc - StartLocation;
             var hexStyle = _layout.HexStyle;
-            var width = delta.X / (hexStyle == Hex.Style.FlatTop ? _layout.HexWidth * 0.75 : _layout.HexWidth);
-            var height = delta.Y / (hexStyle == Hex.Style.FlatTop ? _layout.HexHeight : _layout.HexHeight * 0.75);
-            GetQuad(hexStyle, startHex, (width, height), AddPerimeter, AddInterior);
+            var width = delta.X / (hexStyle == Hex.Style.FlatTop 
+                                    ? _layout.HexWidth * 0.75 
+                                    : _layout.HexWidth);
+            var height = delta.Y / (hexStyle == Hex.Style.FlatTop 
+                                    ? _layout.HexHeight 
+                                    : _layout.HexHeight * 0.75);
+            GetQuad(hexStyle, startHex, (PointD)(width, height), AddPerimeter, AddInterior);
             return true;
         }       
 

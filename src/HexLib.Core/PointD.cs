@@ -10,7 +10,7 @@ namespace HexLib.Core
     /// </summary>
     /// <remarks>
     /// A bespoke Point class that internally uses doubles instead of int.
-    /// A Point may be implicilty converted to a <c>PointD</c>.    
+    /// A Point may be casted as a <c>PointD</c>.    
     /// </remarks>
     public readonly record struct PointD(double X, double Y) : IEquatable<PointD>
     {
@@ -97,12 +97,12 @@ namespace HexLib.Core
                                            && Math.Round(Y, 6) == Math.Round(other.Y, 6);
         public override int GetHashCode() => (Math.Round(X, 6), Math.Round(Y, 6)).GetHashCode();
 
-        public static implicit operator PointD(Point point)
+        //Explicit operators
+        public static explicit operator PointD(Point point)
         {
             return new PointD(point.X, point.Y);
         }
-
-        public static implicit operator PointD((double, double) xy)
+        public static explicit operator PointD((double, double) xy)
         {
             return new PointD(xy);
         }

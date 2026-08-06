@@ -52,5 +52,7 @@ namespace HexLib.Core
         public override readonly int GetHashCode() => $"{A}{B}".GetHashCode();
         public static bool operator ==(HexEdge lhs, HexEdge rhs) => lhs.Equals(rhs);
         public static bool operator !=(HexEdge lhs, HexEdge rhs) => !(lhs == rhs);
+
+        public override readonly string ToString() => $"Hex edge Xa{Xa} Ya{Ya} Xb{Xb} Yb{Yb}";
     }
 }

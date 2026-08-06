@@ -145,7 +145,8 @@ namespace HexLib.Demo.ViewModels
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
 
-            HexLayoutConfig config = new(_hexSize, _layoutSize, Hex.Units.Hexes, style, _origin);
+            HexLayoutConfig config = new((PointD)_hexSize, (PointD)_layoutSize, 
+                                         Hex.Units.Hexes, style, (PointD)_origin);
 
             Layout = new(config);
             Hexes = new(Layout.Hexes.Values);
@@ -164,7 +165,7 @@ namespace HexLib.Demo.ViewModels
 
         public override void UpdateCursorSelection(double x, double y)
         {
-            var coords = Layout.GetHexCoordinates(x, y);
+            var coords = Layout.GetHexCoordinates(new(x, y));
             var exists = Layout.ContainsHex(coords);
             HighlightedHex = exists ? coords : null;
         }

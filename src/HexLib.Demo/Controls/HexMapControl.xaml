@@ -163,6 +163,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition/>
                     <RowDefinition/>
+                    <RowDefinition/>
                 </Grid.RowDefinitions>
                 <CheckBox Margin="2,6,1,1"
                           IsChecked="True"
@@ -178,6 +179,14 @@
                 <TextBlock Grid.Column="1" Grid.Row="1"
                            Text="Display coordinates"
                            Margin="2,5,5,1" Grid.ColumnSpan="2"/>
+                <CheckBox Margin="2,6,1,1"
+                          Grid.Row="2"
+                          Checked="ShowNearestHexes"
+                          Unchecked="HideNearestHexes"/>
+                <TextBlock Grid.Column="1" Grid.Row="2"
+                           Text="Show nearest hex(es)"
+                           FontSize="11" VerticalAlignment="Center"                           
+                           Margin="2,5,5,1" Grid.ColumnSpan="2"/>
 
             </Grid>
 
@@ -187,6 +196,14 @@
                           Padding="0,5" Margin="10,5"
                           Checked="RedrawBoundaryBtn_Checked"
                           Unchecked="RedrawBoundaryBtn_Unchecked"/>
+
+            <ToggleButton x:Name="ShowPathBtn"
+                          Content="Show path between..."
+                          FontSize="11"
+                          DockPanel.Dock="Top"
+                          Padding="0,5" Margin="10,5"
+                          Checked="ShowPathBtn_Checked"
+                          Unchecked="ShowPathBtn_Unchecked"/>
 
             <TextBlock DockPanel.Dock="Bottom"
                        VerticalAlignment="Bottom"

@@ -4,9 +4,8 @@ using System.Text;
 
 namespace HexLib.Core
 {
-    /// <summary>
-    /// An abstract type representing an arrangement of hexes. Derived by <see cref="HexGrid"/>.
-    /// </summary>
+    //TODO: this has become a god class. Fix by separating responsibilities.
+    /// <summary>An abstract type representing an arrangement of hexes.</summary>
     /// <remarks>
     /// Every instance of <see cref="Hex"/> must be placed in a <c>HexLayout</c>.
     /// The layout's collection of <see cref="HexEdge"/>s are a set, so contain no duplicates.
@@ -103,9 +102,7 @@ namespace HexLib.Core
         /// </summary>
         public HexVariables Variables { get; } = config.Variables;
 
-        /// <summary>
-        /// Description of HexLayoutChanged event
-        /// </summary>
+        /// <summary>Description of HexLayoutChanged event</summary>
         public enum ChangeType
         {
             None = 0,
@@ -440,9 +437,9 @@ namespace HexLib.Core
         /// <returns>
         /// A copy of the requested <see cref="Hex"/>, if it exists in the layout. Otherwise, null.
         /// </returns>
-        protected Hex? GetHex(IHexCoordinates c)
+        protected Hex? GetHex(IHexCoordinates hc)
         {
-            if (_hexes.TryGetValue(c.Coordinates, out var hex))
+            if (_hexes.TryGetValue(hc.Coordinates, out var hex))
             {
                 return hex;
             }
@@ -466,39 +463,17 @@ namespace HexLib.Core
             for (int i = 0; i < 6; i++)
             {//TODO: can this be made more efficient?
                 int j = i < 5 ? i + 1 : 0;
-                edges.Add(GetSnappedEdge(corners[i].X, corners[i].Y, corners[j].X, corners[j].Y));
+                edges.Add(GetSnappedEdge(new(corners[i].X, corners[i].Y), 
+                                         new(corners[j].X, corners[j].Y)));
             }
             results = edges;
             return ContainsHex(coordinates);
         }
 
-        /// <summary>
-        /// Gets an edge of the specified parameters, snapped to the grid.
-        /// </summary>
-        /// <param name="xa">Location start (x)</param>
-        /// <param name="ya">Location start (y)</param>
-        /// <param name="xb">Location end (x)</param>
-        /// <param name="yb">Location end (y)</param>
-        /// <returns>
-        /// A new instance of <see cref="HexEdge"/>.
-        /// </returns>
-        public static HexEdge GetSnappedEdge(double xa, double ya, double xb, double yb)
+        protected bool GetEdges(PointD point, out List<HexEdge> results)
         {
-            return new(new(Snap(xa), Snap(ya)), new(Snap(xb), Snap(yb)));
-        }
-        /// <summary>
-        /// Gets an edge of the specified parameters, snapped to the grid.
-        /// </summary>
-        /// <param name="a">Location start</param>
-        /// <param name="b">Location end</param>
-        /// <returns>
-        /// A new instance of <see cref="HexEdge"/>.
-        /// </returns>
-        public static HexEdge GetSnappedEdge(PointD a, PointD b)
-        {
-            var snapA = new PointD(Snap(a.X), Snap(a.Y));
-            var snapB = new PointD(Snap(b.X), Snap(b.Y));
-            return new(snapA, snapB);
+            var res = GetEdges(GetHexCoordinates(point), out results);
+            return res;
         }
         #endregion get methods
 
@@ -752,6 +727,17 @@ namespace HexLib.Core
             return new(x + Layout.Origin.X, y + Layout.Origin.Y);
         }
 
+        /// <summary>
+        /// Get the coordinates associated with the given point in space ("Pixel to hex", returning
+        /// full coordinates).
+        /// </summary>
+        /// <param name="location">The coordinates to locate.</param>
+        /// <returns>The <see cref="HexCoordinates"/> of the given location.</returns>
+        public HexCoordinates GetHexCoordinates(PointD location)
+        {
+            return GetPartialHex(location).RoundCoordinates();
+        }
+
         /// <summary>Snap x/y screen location to the nearest hex.</summary>
         /// <param name="location"></param>
         /// <returns>The x/y position of the centre point of the nearest hex.</returns>
@@ -764,20 +750,243 @@ namespace HexLib.Core
         /// Get a notional (partial, or "fractional") hex occupying the supplied location in 
         /// space (i.e., Pixel-to-hex).
         /// </summary>
-        /// <param name="x">The X-coordinate to locate.</param>
-        /// <param name="y">The Y-coordinate to locate.</param>
-        /// <returns>A <see cref="PartialHex"/> associated with the given location.</returns>        
-        public PartialHex GetPartialHex(double x, double y)
+        /// <param name="point">The coordinates to locate.</param>
+        /// <returns>A <see cref="PartialHex"/> associated with the given location.</returns>
+        public PartialHex GetPartialHex(PointD point)
         {
-            var px = (x - Layout.Origin.X) / HexSize.X;
-            var py = (y - Layout.Origin.Y) / HexSize.Y;
+            var px = (point.X - Layout.Origin.X) / HexSize.X;
+            var py = (point.Y - Layout.Origin.Y) / HexSize.Y;
             double q = (Variables.B0 * px) + (Variables.B1 * py);
             double r = (Variables.B2 * px) + (Variables.B3 * py);
             return new(q, r, -q - r);
         }
-        public PartialHex GetPartialHex(PointD point)
+        #endregion pixel hex methods
+
+        //------------------
+        // Get hexes/edges |
+        //------------------
+        #region get hex edges etc
+        /// <summary>Get the concrete hex occupying the given location in space.</summary>
+        /// <param name="location">The coordinates to locate.</param>
+        /// <returns>
+        /// The <see cref="Hex"/> found at the supplied location, if one exists. Otherwise, null.
+        /// </returns>
+        public Hex? GetActualHex(PointD location)
         {
-            return GetPartialHex(point.X, point.Y);
+            return GetHex(GetPartialHex(location).RoundCoordinates());
+        }
+        public Hex? GetActualHex(IHexCoordinates hc)
+        {
+            return GetHex(hc);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="hc"></param>
+        /// <param name="hex"></param>
+        /// <returns></returns>
+        public bool TryGetHex(IHexCoordinates hc, out Hex hex)
+        {
+            var result = GetActualHex(hc);
+            var exists = result is not null;
+            hex = exists ? result! : Hex.Default;
+            return exists;
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="location"></param>
+        /// <param name="hex"></param>
+        /// <returns></returns>
+        public bool TryGetHex(PointD location, out Hex hex)
+        {
+            var result = GetActualHex(GetPartialHex(location).RoundCoordinates());
+            var exists = result is not null;
+            hex = exists ? result! : Hex.Default;
+            return exists;
+        }
+
+        /// <summary>
+        /// Get the edges at the specified <see cref="HexCoordinates"/>.
+        /// </summary>
+        /// <param name="coordinates">The coordinates to locate.</param>
+        /// <returns>
+        /// A collection containing a copy of the <see cref="HexEdge"/>s associated with the given
+        /// coordinates, if a hex exists there. Otherwise, returns an empty list.
+        /// </returns>
+        public IReadOnlyList<HexEdge> GetActualHexEdges(IHexCoordinates hc)
+        {
+            if (GetEdges(hc, out var results))
+            {
+                return results;
+            }
+            return [];
+        }
+        public IReadOnlyList<HexEdge> GetActualHexEdges(PointD location)
+        {
+            return GetActualHexEdges(GetHexCoordinates(location));
+        }
+
+        /// <summary>
+        /// Get the edges at the specified <see cref="HexCoordinates"/>.
+        /// </summary>
+        /// <param name="coordinates">The coordinates to locate.</param>
+        /// <returns>
+        /// A collection containing a copy of each <see cref="HexEdge"/> associated with the given
+        /// coordinates, whether a hex exists there or not.
+        /// </returns>
+        public IReadOnlyList<HexEdge> GetHexEdges(IHexCoordinates coordinates)
+        {
+            GetEdges(coordinates, out var results); return results;
+        }
+
+        public IReadOnlyList<HexEdge> GetHexEdges(PointD point)
+        {
+            GetEdges(point, out var results); return results;
+        }
+
+        /// <summary>Gets an edge of the specified parameters, snapped to the grid.</summary>
+        /// <param name="a">Location start</param>
+        /// <param name="b">Location end</param>
+        /// <returns>A new instance of <see cref="HexEdge"/>.</returns>
+        public static HexEdge GetSnappedEdge(PointD a, PointD b)
+        {
+            var snapA = new PointD(Snap(a.X), Snap(a.Y));
+            var snapB = new PointD(Snap(b.X), Snap(b.Y));
+            return new(snapA, snapB);
+        }
+
+        /// <summary>
+        /// Gets the nearest <see cref="Hex"/> or hexes on the layout to the coordinates specified.
+        /// </summary>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        public IReadOnlyList<Hex> GetNearestHexes(IHexCoordinates target)
+        {
+            if (TryGetHex(target, out var h)) return [h];
+            if (Hexes.Count == 0) return [];
+            if (Hexes.Count == 1) return [Hexes.First().Value];
+            List<List<HexCoordinates>> rings = [[target.Coordinates]];
+            HashSet<HexCoordinates> visited = [target.Coordinates];
+            int radius = 0;
+            List<Hex> results = [];
+            while (results.Count <= 0)
+            {
+                rings.Add([]);
+                foreach (var coords in rings[radius])
+                {
+                    foreach (var direction in DirectionIndex.Keys)
+                    {
+                        var neighbour = coords + direction;
+                        if (visited.Contains(neighbour)) continue;
+                        if (TryGetHex(neighbour, out var hex))
+                        {
+                            results.Add(hex);
+                        }
+                        rings[radius + 1].Add(neighbour);
+                        visited.Add(neighbour);
+                    }
+                }
+                radius++;
+            }
+            return results;
+        }
+
+        //Prereq's: start and end exist on the grid, and are connected.
+        //TODO: Default maxSteps to a sensible value based on the position of start within the layout
+        public IReadOnlyList<Hex> GetPath(Hex start, Hex end, int maxSteps=100)
+        {
+            if (start == end) return [end];
+            if (start.IsNeighbour(end)) return [start, end];
+
+            //Get a 2d collection of all hexes that can be reached from start in maxSteps
+            List<List<Hex>> rings = [[start]];
+            HashSet<HexCoordinates> visited = [start.Coordinates];
+            for(int i = 0; i < maxSteps; i++)
+            {
+                rings.Add([]);
+                foreach (var coords in rings[i])
+                {
+                    foreach (var direction in DirectionIndex.Keys)
+                    {
+                        var neighbour = coords + direction;
+                        if (visited.Contains(neighbour)) continue;
+                        if (TryGetHex(neighbour, out var hex))
+                        {
+                            rings[i + 1].Add(hex);
+                        }
+                        visited.Add(neighbour);
+                    }
+                }
+            }
+
+            //Navigate through the collection to find the shortest path
+            int j = 1;
+            int storeJ = 0;
+            List<Hex> journey = [start];
+            visited = [start.Coordinates];
+            while (j > 0)
+            {
+                if (j == storeJ || j > rings.Count) journey.Remove(journey[--j]);
+                storeJ = j;
+                var ring = rings[j];
+                foreach (var hex in ring)
+                {
+                    if (!journey[j-1].IsNeighbour(hex)
+                         || visited.Contains(hex.Coordinates)) continue;
+
+                    journey.Add(hex);
+
+                    if (hex == end) return journey;
+
+                    visited.Add(hex.Coordinates);
+                    j++;
+                    break;
+                }
+            }
+            return journey;
+        }
+
+        /// <summary>
+        /// Gets the nearest <see cref="Hex"/> or hexes on the layout to the coordinates specified.
+        /// </summary>
+        /// <param name="location"></param>
+        /// <returns></returns>
+        public IReadOnlyList<Hex> GetNearestHexes(PointD location)
+        {
+            return GetNearestHexes(GetHexCoordinates(location));
+        }
+
+        /// <summary>
+        /// Gets the nearest <see cref="Hex"/> on the layout in a straight line from the target to the anchor. (??)
+        /// </summary>
+        /// <param name="hex"></param>
+        /// <returns></returns>
+        public bool TryGetNearestHex(IHexCoordinates target, IHexCoordinates anchor, out Hex hex)
+        {
+            var result = false;
+            hex = Hex.Default;
+            if (TryGetHex(target, out var hx1))
+            {
+                result = true;
+                hex = hx1;
+            }
+            var line = new HexLine(this)
+            {
+                StartLocation = GetHexLocation(target),
+                EndLocation = GetHexLocation(anchor)
+            };
+            line.Update();
+            foreach(var coords in line.Hexes)
+            {
+                if (TryGetHex(coords, out var hx2))
+                {
+                    hex = hx2;
+                    break;
+                }
+            }
+            return result;
         }
 
         /// <summary>Get a bounding box that contains a given hex.</summary>
@@ -790,109 +999,11 @@ namespace HexLib.Core
         }
 
         /// <summary>Get a bounding box that contains a hex at the specified location.</summary>
-        /// <param name="x">The X-coordinate to locate.</param>
-        /// <param name="y">The Y-coordinate to locate.</param>
+        /// <param name="location">The coordinates to locate.</param>
         /// <returns>A <see cref="RectD"/> that contains the supplied hex.</returns>
-        public RectD GetHexBoundary(double x, double y)
+        public RectD GetHexBoundary(PointD location)
         {
-            return GetHexBoundary(GetHexCoordinates(x, y));
-        }
-        #endregion pixel hex methods
-
-        //----------------------------
-        // Get hex/coordinates/edges |
-        //----------------------------
-        #region get hex edges etc
-        /// <summary>
-        /// Get the concrete hex occupying the given location in space.
-        /// </summary>
-        /// <param name="x">The X-coordinate to locate.</param>
-        /// <param name="y">The Y-coordinate to locate.</param>
-        /// <returns>
-        /// The <see cref="Hex"/> found at the supplied location, if one exists. Otherwise, null.
-        /// </returns>
-        public Hex? GetActualHex(double x, double y)
-        {
-            return GetActualHex(new PointD(x, y));
-        }
-        public Hex? GetActualHex((double, double) xy)
-        {
-            return GetActualHex(xy.Item1, xy.Item2);
-        }
-        public Hex? GetActualHex(PointD location)
-        {
-            var coords = GetPartialHex(location).RoundCoordinates();
-            return GetHex(coords);
-        }
-        public Hex? GetActualHex(IHexCoordinates coordinates)
-        {
-            return GetHex(coordinates);
-        }
-
-        /// <summary>
-        /// Get the coordinates associated with the given point in space ("Pixel to hex", returning
-        /// full coordinates).
-        /// </summary>
-        /// <param name="x">The X-coordinate to locate.</param>
-        /// <param name="y">The Y-coordinate to locate.</param>
-        /// <returns>The <see cref="HexCoordinates"/> of the given location.</returns>
-        public HexCoordinates GetHexCoordinates(double x, double y)
-        {
-            return GetPartialHex(x, y).RoundCoordinates();
-        }
-        public HexCoordinates GetHexCoordinates((double, double) xy)
-        {
-            return GetHexCoordinates(xy.Item1, xy.Item2);
-        }
-        public HexCoordinates GetHexCoordinates(PointD location)
-        {
-            return GetHexCoordinates(location.X, location.Y);
-        }
-
-        /// <summary>
-        /// Get the edges at the specified <see cref="HexCoordinates"/>.
-        /// </summary>
-        /// <param name="coordinates">The coordinates to locate.</param>
-        /// <returns>
-        /// A collection containing a copy of the <see cref="HexEdge"/>s associated with the given
-        /// coordinates, if a hex exists there. Otherwise, returns an empty list.
-        /// </returns>
-        public IReadOnlyList<HexEdge> GetActualHexEdges(HexCoordinates coordinates)
-        {
-            if (GetEdges(coordinates, out var results))
-            {
-                return results;
-            }
-            return [];
-        }
-        public IReadOnlyList<HexEdge> GetActualHexEdges(Hex hex)
-        {
-            return GetActualHexEdges(hex.Coordinates);
-        }
-        public IReadOnlyList<HexEdge> GetActualHexEdges(PartialHexCoordinates coordinates)
-        {
-            return GetActualHexEdges(coordinates.Round());
-        }
-        public IReadOnlyList<HexEdge> GetActualHexEdges(double x, double y)
-        {
-            return GetActualHexEdges(GetHexCoordinates(x, y));
-        }
-        public IReadOnlyList<HexEdge> GetActualHexEdges(PointD location)
-        {
-            return GetActualHexEdges(GetHexCoordinates(location.X, location.Y));
-        }
-
-        /// <summary>
-        /// Get the edges at the specified <see cref="HexCoordinates"/>.
-        /// </summary>
-        /// <param name="coordinates">The coordinates to locate.</param>
-        /// <returns>
-        /// A collection containing a copy of each <see cref="HexEdge"/> associated with the given
-        /// coordinates, whether a hex exists there or not.
-        /// </returns>
-        public IReadOnlyList<HexEdge> GetHexEdges(HexCoordinates coordinates)
-        {
-            GetEdges(coordinates, out var results); return results;
+            return GetHexBoundary(GetHexCoordinates(location));
         }
         #endregion get hex edges etc
 
@@ -909,64 +1020,32 @@ namespace HexLib.Core
         /// True if a concrete instance of <see cref="Hex"/> exists at that location. Otherwise, 
         /// false.
         /// </returns>
-        public bool ContainsHex(double x, double y)
-        {
-            return GetActualHex(x, y) is not null;
-        }
-        public bool ContainsHex((double, double) xy)
-        {
-            return ContainsHex(xy.Item1, xy.Item2);
-        }
         public bool ContainsHex(PointD location)
         {
-            return GetActualHex(location) is not null;
+            return ContainsHex(GetHexCoordinates(location));
         }
         public bool ContainsHex(IHexCoordinates coordinates)
         {
-            return GetHex(coordinates) is not null;
+            return Hexes.ContainsKey(coordinates.Coordinates);
         }
-        public bool ContainsHex(PartialHexCoordinates coordinates)
-        {
-            return GetHex(coordinates.Round()) is not null;
-        }
-
-        /// <summary>
-        /// Check if a hex position is within the bounds of the layout.
-        /// </summary>
-        /// <param name="x">The X position of the coordinate to locate.</param>
-        /// <param name="y">The Y position of the coordinate to locate.</param>
+        
+        /// <summary>Check if a hex position is within the bounds of the layout.</summary>
+        /// <param name="point"></param>
         /// <returns>
         /// True if a hex placed at the location would be entirely inside the layout boundary;
         /// otherwise, false.
-        /// </returns>
-        public bool WithinBounds(double x, double y)
+        /// </returns>      
+        public bool WithinBounds(PointD point)
         {
             var xMin = Boundary.Origin.X + (HexWidth  / 2);
             var yMin = Boundary.Origin.Y + (HexHeight / 2);
             var xMax = Boundary.End.X    - (HexWidth  / 2);
             var yMax = Boundary.End.Y    - (HexHeight / 2);
-            return x >= xMin && x <= xMax && y >= yMin && y <= yMax;
-        }
-        public bool WithinBounds((double, double) xy)
-        {
-            return WithinBounds(xy.Item1, xy.Item2);
-        }
-        public bool WithinBounds(PointD point)
-        {
-            return WithinBounds(point.X, point.Y);
+            return point.X >= xMin && point.X <= xMax && point.Y >= yMin && point.Y <= yMax;
         }
         public bool WithinBounds(IHexCoordinates coordinates)
         {
-            var loc = GetHexLocation(coordinates);
-            return WithinBounds(loc.X, loc.Y);
-        }
-        public bool WithinBounds(PartialHex pHex)
-        {
-            return WithinBounds(pHex.RoundCoordinates());
-        }
-        public bool WithinBounds(PartialHexCoordinates pHexCoords)
-        {
-            return WithinBounds(pHexCoords.Round());
+            return WithinBounds(GetHexLocation(coordinates));
         }
 
         #endregion bool methods

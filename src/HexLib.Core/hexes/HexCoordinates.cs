@@ -13,9 +13,7 @@ namespace HexLib.Core
         int Q { get; }
         int R { get; }
         int S { get; }
-
         HexCoordinates Coordinates { get; }
-
         List<int> GetCoordinates();
 
         #region arithmatic
@@ -31,6 +29,10 @@ namespace HexLib.Core
         {
             return new(left.Q * right.Q, left.R * right.R, left.S * right.S);
         }
+        static HexCoordinates Divide(IHexCoordinates left, IHexCoordinates right)
+        {
+            return new(left.Q / right.Q, left.R / right.R, left.S / right.S);
+        }
 
         static HexCoordinates Add(IHexCoordinates left, (int, int, int) right)
         {
@@ -44,6 +46,10 @@ namespace HexLib.Core
         {
             return new(left.Q * right.Item1, left.R * right.Item2, left.S * right.Item3);
         }
+        static HexCoordinates Divide(IHexCoordinates left, (int, int, int) right)
+        {
+            return new(left.Q / right.Item1, left.R / right.Item2, left.S / right.Item3);
+        }
 
         static HexCoordinates operator +(IHexCoordinates left, IHexCoordinates right)
                                               => Add(left, right);
@@ -51,6 +57,8 @@ namespace HexLib.Core
                                               => Subtract(left, right);
         static HexCoordinates operator *(IHexCoordinates left, IHexCoordinates right)
                                               => Multiply(left, right);
+        static HexCoordinates operator /(IHexCoordinates left, IHexCoordinates right)
+                                              => Divide(left, right);
 
         static HexCoordinates operator +(IHexCoordinates left, (int, int, int) right)
                                               => Add(left, right);
@@ -58,6 +66,8 @@ namespace HexLib.Core
                                               => Subtract(left, right);
         static HexCoordinates operator *(IHexCoordinates left, (int, int, int) right)
                                               => Multiply(left, right);
+        static HexCoordinates operator /(IHexCoordinates left, (int, int, int) right)
+                                              => Divide(left, right);
         #endregion arithmatic
     }
 
@@ -73,35 +83,9 @@ namespace HexLib.Core
     {
         //Fields & properties =====================================================================
         #region fields properties
-        private int _q;
-        public int Q
-        {
-            get => _q;
-            set
-            {
-                if (ValidCoordinates(value, R, S)) _q = value;
-            }
-        }
-
-        private int _r;
-        public int R
-        {
-            get => _r;
-            set
-            {
-                if (ValidCoordinates(Q, value, S)) _r = value;
-            }
-        }
-
-        private int _s;
-        public int S
-        {
-            get => _s;
-            set
-            {
-                if (ValidCoordinates(Q, R, value)) _s = value;
-            }
-        }
+        public int Q { get; }
+        public int R { get; }
+        public int S { get; }
 
         public HexCoordinates Coordinates { get => this; }
 
@@ -110,14 +94,12 @@ namespace HexLib.Core
         /// </summary>
         /// <returns>The distance in hexes to the layout origin.</returns>
         public int AbsoluteDistance => (int)(Math.Abs(Q) + Math.Abs(R) + Math.Abs(S)) / 2;
-        #endregion fields properties
 
         /// <summary>
         /// 
         /// </summary>
-        public static HexCoordinates Default => new(0,0,0);
-
-        public List<int> GetCoordinates() => [Q, R, S];
+        public static HexCoordinates Default => new(0, 0, 0);
+        #endregion fields properties
 
         //Constructors ============================================================================
         #region ctors
@@ -125,9 +107,9 @@ namespace HexLib.Core
         {
             if (ValidCoordinates(q, r, s))
             {
-                _q = q;
-                _r = r;
-                _s = s;
+                Q = q;
+                R = r;
+                S = s;
             }
         }
 
@@ -144,6 +126,23 @@ namespace HexLib.Core
                                         $"Values: q:{q}r:{r} s:{s}, result: {q + r + s}");
         }
         #endregion ctors
+
+        //Public methods ==========================================================================
+        #region public methods
+        public List<int> GetCoordinates() => [Q, R, S];
+
+        public static explicit operator HexCoordinates(PartialHexCoordinates pHexCoordinates)
+        {
+            return pHexCoordinates.Round();
+        }
+
+        public bool IsNeighbour(IHexCoordinates hc)
+        {
+            return Hex.Directions.Contains(hc.Coordinates - this);
+        }
+
+        public override string ToString() => $"Hex coordinates q{Q} r{R} s{S}";
+        #endregion public methods
 
         //Arithmatic ==============================================================================
         #region arithmatic
@@ -200,7 +199,7 @@ namespace HexLib.Core
         //IEquatable ==============================================================================
         #region iEquatable
         public override bool Equals(object? obj) => obj is HexCoordinates other
-                                                                             && this.Equals(other);
+                                                    && this.Equals(other);
 
         public bool Equals(HexCoordinates? other) => other is not null &&
                                                 Q == other.Q &&
@@ -211,7 +210,5 @@ namespace HexLib.Core
                               => lhs is null && rhs is null || lhs is not null && lhs.Equals(rhs);
         public static bool operator !=(HexCoordinates? lhs, HexCoordinates? rhs) => !(lhs == rhs);
         #endregion iEquatable
-
-        public override string ToString() => $"Hex coordinates q{Q} r{R} s{S}";
     }
 }

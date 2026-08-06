@@ -45,7 +45,7 @@ namespace HexLib.Demo.ViewModels
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
 
-            HexLayoutConfig config = new(_hexSize, _layoutSize, Hex.Units.Points, style, _origin);
+            HexLayoutConfig config = new((PointD)_hexSize, (PointD)_layoutSize, Hex.Units.Points, style, (PointD)_origin);
 
             Layout = new(config);
             Hexes = new(Layout.Hexes.Values);
@@ -77,7 +77,7 @@ namespace HexLib.Demo.ViewModels
 
         public override void UpdateCursorSelection(double x, double y)
         {
-            HighlightedHex = Layout.GetHexCoordinates(x, y);
+            HighlightedHex = Layout.GetHexCoordinates(new(x, y));
         }
 
         protected override void UpdateCursorSelection()

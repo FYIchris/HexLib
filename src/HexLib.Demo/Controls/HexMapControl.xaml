@@ -166,13 +166,6 @@
                     <RowDefinition/>
                 </Grid.RowDefinitions>
                 <CheckBox Margin="2,6,1,1"
-                          IsChecked="True"
-                          Checked="DisplayBoundary"
-                          Unchecked="RemoveBoundary"/>
-                <TextBlock Grid.Column="1"
-                           Text="Display boundary"
-                           Margin="2,5,5,1" Grid.ColumnSpan="2"/>
-                <CheckBox Margin="2,6,1,1"
                           Grid.Row="1"
                           Checked="DisplayCoords"
                           Unchecked="RemoveCoords"/>
@@ -189,14 +182,7 @@
                            Margin="2,5,5,1" Grid.ColumnSpan="2"/>
 
             </Grid>
-
-            <ToggleButton x:Name="RedrawBoundaryBtn"
-                          Content="Redraw boundary"
-                          DockPanel.Dock="Top"
-                          Padding="0,5" Margin="10,5"
-                          Checked="RedrawBoundaryBtn_Checked"
-                          Unchecked="RedrawBoundaryBtn_Unchecked"/>
-
+            
             <ToggleButton x:Name="ShowPathBtn"
                           Content="Show path between..."
                           FontSize="11"

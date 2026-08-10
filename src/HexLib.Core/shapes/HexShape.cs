@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 
 namespace HexLib.Core
@@ -85,6 +86,8 @@ namespace HexLib.Core
 
         public abstract bool Update(); //TODO: subscribe to HexLayoutChanged. Automatic updates.
         protected abstract void Clear();
+
+        public static HexLine Default(HexLayout layout) => new(layout);
     }
 
     public abstract class Hex1dShape(HexShapeId id, HexLayout layout) : HexShape(id, layout)
@@ -115,21 +118,21 @@ namespace HexLib.Core
             _extent.Clear();
         }
 
-        protected virtual void AddPerimeter(HexCoordinates hex)
+        protected virtual void AddPerimeter(HexCoordinates hc)
         {
-            _extent.Add(hex);
-            if (_layout.ContainsHex(hex))
+            _extent.Add(hc);
+            if (_layout.TryGetHex(hc, out var hex))
             {
-                _perimeter.Add(_layout.GetActualHex(hex));
+                _perimeter.Add(hex);
             }
         }
 
-        protected virtual void AddInterior(HexCoordinates hex)
+        protected virtual void AddInterior(HexCoordinates hc)
         {
-            _extent.Add(hex);
-            if (_layout.ContainsHex(hex))
+            _extent.Add(hc);
+            if (_layout.TryGetHex(hc, out var hex))
             {
-                _interior.Add(_layout.GetActualHex(hex));
+                _interior.Add(hex);
             }
         }
     }

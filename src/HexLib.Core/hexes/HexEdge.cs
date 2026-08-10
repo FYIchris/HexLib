@@ -40,8 +40,7 @@ namespace HexLib.Core
             }
         }
 
-        public HexEdge(double xa, double ya, double xb, double yb)
-            : this(new(xa, ya), new(xb, yb)) { }
+        public HexEdge(double xa, double ya, double xb, double yb) : this(new(xa, ya), new(xb, yb)) { }
 
         //IEquatable ==============================================================================
         public override readonly bool Equals(object? obj) => obj is HexEdge other && this.Equals(other);

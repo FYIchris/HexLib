@@ -27,19 +27,19 @@ namespace HexLib.Demo.Controls
 
         private bool _loaded;
 
-        private bool _displayBoundary = true;
+        //private bool _displayBoundary = true;
         private bool _displayCoords;
         private bool _displayNearestHexes;
         private bool _hideCursorSelection;
-        private bool _drawingBoundary;
-        private bool _drawingBoundaryStarted;
+        //private bool _drawingBoundary;
+        //private bool _drawingBoundaryStarted;
         private bool _drawingPath;
 
         private Point? _tempStartPos;
         private PointD? _boundaryStartPos;
 
-        private Rectangle _boundary;
-        private Rectangle? _tempBoundary;
+        //private Rectangle _boundary;
+        //private Rectangle? _tempBoundary;
 
         private HexMapVm? _viewModel;
 
@@ -48,7 +48,7 @@ namespace HexLib.Demo.Controls
             _loaded = true;
             _viewModel = (HexMapVm)DataContext;
             _viewModel.PropertyChanged += Main_PropertyChanged;
-            DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
+            //DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
             _viewModel.FlatTopChecked = true;
         }
 
@@ -81,10 +81,10 @@ namespace HexLib.Demo.Controls
         {
             UpdateLayer.Children.Clear();
             DrawHighlightedHexes();
-            if (_displayBoundary)
-            {
-                DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
-            }
+            //if (_displayBoundary)
+            //{
+            //    DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
+            //}
         }
 
         private void DrawHighlightedHexes()
@@ -137,29 +137,29 @@ namespace HexLib.Demo.Controls
             if (_displayCoords) DisplayCoords();
         }
 
-        private void ShowBoundary(PointD origin)
-        {
+        //private void ShowBoundary(PointD origin)
+        //{
+        //
+        //    if (_tempBoundary is not null)
+        //    {
+        //        UpdateLayer.Children.Clear();
+        //        UpdateLayer.Children.Add(_tempBoundary);
+        //        Canvas.SetLeft(_tempBoundary, origin.X);
+        //        Canvas.SetTop(_tempBoundary, origin.Y);
+        //    }
+        //    else
+        //    {
+        //        UpdateLayer.Children.Add(_boundary);
+        //        Canvas.SetLeft(_boundary, origin.X);
+        //        Canvas.SetTop(_boundary, origin.Y);
+        //    }
+        //}
 
-            if (_tempBoundary is not null)
-            {
-                UpdateLayer.Children.Clear();
-                UpdateLayer.Children.Add(_tempBoundary);
-                Canvas.SetLeft(_tempBoundary, origin.X);
-                Canvas.SetTop(_tempBoundary, origin.Y);
-            }
-            else
-            {
-                UpdateLayer.Children.Add(_boundary);
-                Canvas.SetLeft(_boundary, origin.X);
-                Canvas.SetTop(_boundary, origin.Y);
-            }
-        }
-
-        private void DrawBoundary(PointD origin, PointD size)
-        {
-            _boundary = GetBoundaryRect(size);
-            ShowBoundary(origin);
-        }
+        //private void DrawBoundary(PointD origin, PointD size)
+        //{
+        //    _boundary = GetBoundaryRect(size);
+        //    ShowBoundary(origin);
+        //}
 
         private void DisplayCoords(object sender, RoutedEventArgs e)
         {
@@ -196,18 +196,18 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private void DisplayBoundary(object sender, RoutedEventArgs e)
-        {
-            if (!_loaded) return;
-            _displayBoundary = true;
-            DrawUpdateLayer();
-        }
-
-        private void RemoveBoundary(object sender, RoutedEventArgs e)
-        {
-            _displayBoundary = false;
-            DrawUpdateLayer();
-        }
+        //private void DisplayBoundary(object sender, RoutedEventArgs e)
+        //{
+        //    if (!_loaded) return;
+        //    _displayBoundary = true;
+        //    DrawUpdateLayer();
+        //}
+        //
+        //private void RemoveBoundary(object sender, RoutedEventArgs e)
+        //{
+        //    _displayBoundary = false;
+        //    DrawUpdateLayer();
+        //}
 
         private void ShowNearestHexes(object sender, RoutedEventArgs e)
         {
@@ -234,23 +234,23 @@ namespace HexLib.Demo.Controls
 
         private void StaticLayer_MouseMove(object sender, MouseEventArgs e)
         {
-            if (_drawingBoundary)
-            {
-                HelpText.Text = "Click & drag to redraw boundary";
-                Mouse.OverrideCursor = Cursors.Cross;
-                if (e.LeftButton == MouseButtonState.Pressed)
-                {
-                    DrawingBoundary(e);
-                }
-                else if (e.LeftButton == MouseButtonState.Released)
-                {
-                    if (_drawingBoundaryStarted)
-                    {
-                        EndDrawingBoundary();
-                    }
-                }
-                return;
-            }
+            //if (_drawingBoundary)
+            //{
+            //    HelpText.Text = "Click & drag to redraw boundary";
+            //    Mouse.OverrideCursor = Cursors.Cross;
+            //    if (e.LeftButton == MouseButtonState.Pressed)
+            //    {
+            //        DrawingBoundary(e);
+            //    }
+            //    else if (e.LeftButton == MouseButtonState.Released)
+            //    {
+            //        if (_drawingBoundaryStarted)
+            //        {
+            //            EndDrawingBoundary();
+            //        }
+            //    }
+            //    return;
+            //}
 
             if (string.IsNullOrEmpty(HelpText.Text) && !_drawingPath)
             {
@@ -268,7 +268,8 @@ namespace HexLib.Demo.Controls
 
         private void StaticLayer_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (!_drawingBoundaryStarted && e.LeftButton == MouseButtonState.Released)
+            //if (!_drawingBoundaryStarted && e.LeftButton == MouseButtonState.Released)
+            if (e.LeftButton == MouseButtonState.Released)
             {
                 if (_drawingPath)
                 {
@@ -283,51 +284,51 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private void DrawingBoundary(MouseEventArgs e)
-        {
-            ControlPanel.IsHitTestVisible = false;
-            _drawingBoundaryStarted = true;
-            _tempStartPos ??= e.GetPosition(StaticLayer);
-            var mousePos = e.GetPosition(StaticLayer);
-            var startX = Math.Min(_tempStartPos.Value.X, mousePos.X);
-            var startY = Math.Min(_tempStartPos.Value.Y, mousePos.Y);
-            var endX = Math.Max(_tempStartPos.Value.X, mousePos.X);
-            var endY = Math.Max(_tempStartPos.Value.Y, mousePos.Y);
-            PointD start = new(startX, startY);
-            PointD size = new(endX - startX, endY - startY);
-            _tempBoundary = GetBoundaryRect(size);
-            ShowBoundary(start);
-            _boundaryStartPos = start;
-        }
+        //private void DrawingBoundary(MouseEventArgs e)
+        //{
+        //    ControlPanel.IsHitTestVisible = false;
+        //    _drawingBoundaryStarted = true;
+        //    _tempStartPos ??= e.GetPosition(StaticLayer);
+        //    var mousePos = e.GetPosition(StaticLayer);
+        //    var startX = Math.Min(_tempStartPos.Value.X, mousePos.X);
+        //    var startY = Math.Min(_tempStartPos.Value.Y, mousePos.Y);
+        //    var endX = Math.Max(_tempStartPos.Value.X, mousePos.X);
+        //    var endY = Math.Max(_tempStartPos.Value.Y, mousePos.Y);
+        //    PointD start = new(startX, startY);
+        //    PointD size = new(endX - startX, endY - startY);
+        //    _tempBoundary = GetBoundaryRect(size);
+        //    ShowBoundary(start);
+        //    _boundaryStartPos = start;
+        //}
 
-        private void EndDrawingBoundary(bool cancel = false)
-        {
-            if (!cancel)
-            {
-                _viewModel.RedrawBoundary(new(_boundaryStartPos.Value.X, _boundaryStartPos.Value.Y),
-                                          new(_tempBoundary.Width, _tempBoundary.Height));
-            }
-            _drawingBoundary = false;
-            _drawingBoundaryStarted = false;
-            _tempBoundary = null;
-            _tempStartPos = null;
-            _boundaryStartPos = null;
-            RedrawBoundaryBtn.IsChecked = false;
-            ControlPanel.IsHitTestVisible = true;
-        }
-
-        private Rectangle GetBoundaryRect(PointD size)
-        {
-            return new()
-            {
-                Stroke = Brushes.Red,
-                Width = size.X,
-                Height = size.Y,
-                Fill = Brushes.Transparent,
-                StrokeThickness = 0.5,
-                IsHitTestVisible = false
-            };
-        }
+        //private void EndDrawingBoundary(bool cancel = false)
+        //{
+        //    if (!cancel)
+        //    {
+        //        _viewModel.RedrawBoundary(new(_boundaryStartPos.Value.X, _boundaryStartPos.Value.Y),
+        //                                  new(_tempBoundary.Width, _tempBoundary.Height));
+        //    }
+        //    _drawingBoundary = false;
+        //    _drawingBoundaryStarted = false;
+        //    _tempBoundary = null;
+        //    _tempStartPos = null;
+        //    _boundaryStartPos = null;
+        //    RedrawBoundaryBtn.IsChecked = false;
+        //    ControlPanel.IsHitTestVisible = true;
+        //}
+        //
+        //private Rectangle GetBoundaryRect(PointD size)
+        //{
+        //    return new()
+        //    {
+        //        Stroke = Brushes.Red,
+        //        Width = size.X,
+        //        Height = size.Y,
+        //        Fill = Brushes.Transparent,
+        //        StrokeThickness = 0.5,
+        //        IsHitTestVisible = false
+        //    };
+        //}
 
         private void UpdateCursorSelection(Point loc)
         {
@@ -359,15 +360,15 @@ namespace HexLib.Demo.Controls
             }
         }
 
-        private void RedrawBoundaryBtn_Checked(object sender, RoutedEventArgs e)
-        {
-            _drawingBoundary = true;
-        }
-
-        private void RedrawBoundaryBtn_Unchecked(object sender, RoutedEventArgs e)
-        {
-            _drawingBoundary = false;
-        }
+        //private void RedrawBoundaryBtn_Checked(object sender, RoutedEventArgs e)
+        //{
+        //    _drawingBoundary = true;
+        //}
+        //
+        //private void RedrawBoundaryBtn_Unchecked(object sender, RoutedEventArgs e)
+        //{
+        //    _drawingBoundary = false;
+        //}
 
         private void ShowPathBtn_Checked(object sender, RoutedEventArgs e)
         {
@@ -381,14 +382,14 @@ namespace HexLib.Demo.Controls
             _drawingPath = false;
         }
 
-        private void UserControl_KeyUp(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Escape && _drawingBoundary)
-            {
-                HelpText.Text = string.Empty;
-                EndDrawingBoundary(true);
-            }
-        }
+        //private void UserControl_KeyUp(object sender, KeyEventArgs e)
+        //{
+        //    if (e.Key == Key.Escape && _drawingBoundary)
+        //    {
+        //        HelpText.Text = string.Empty;
+        //        EndDrawingBoundary(true);
+        //    }
+        //}
 
         private void CwButton_Click(object sender, RoutedEventArgs e)
         {

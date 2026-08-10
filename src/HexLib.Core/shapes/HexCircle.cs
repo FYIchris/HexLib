@@ -21,9 +21,12 @@ namespace HexLib.Core
 
             var endLoc = (PointD)EndLocation;
 
-            var startHex = _layout.GetActualHex(StartLocation);
+            if (!_layout.TryGetHex(StartLocation, out var startHex))
+            {
+                return false;
+            }
+
             var endHex = _layout.GetHexCoordinates(endLoc);
-            if (startHex is null) return false;
 
             //exit early if small (1 hex)
             if (startHex.Coordinates == endHex)

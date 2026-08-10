@@ -145,8 +145,7 @@ namespace HexLib.Demo.ViewModels
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
 
-            HexLayoutConfig config = new((PointD)_hexSize, (PointD)_layoutSize, 
-                                         Hex.Units.Hexes, style, (PointD)_origin);
+            HexLayoutConfig config = new(style, (PointD)_hexSize, (PointD)_layoutSize,  (PointD)_origin);
 
             Layout = new(config);
             Hexes = new(Layout.Hexes.Values);
@@ -172,7 +171,7 @@ namespace HexLib.Demo.ViewModels
 
         public void ClearShape()
         {
-            Layout.RemoveShape(SelectionShapeId);
+            Layout.RemoveShape(SelectionShapeId, false);
             SelectionShapeId = HexShapeId.Empty;
             SelectedText = "";
         }
@@ -199,8 +198,7 @@ namespace HexLib.Demo.ViewModels
         public void UpdateShapeSelection(HexShapeId id)
         {
             ShapeSelection = [];
-            var shape = Layout.GetShape(id);
-            if (shape is null) return;
+            if (!Layout.TryGetShape(id, out var shape)) return;
             IReadOnlyCollection<Hex> hexes = ShowPerimeter && shape is IHex2dShape shape2d
                 ? shape2d.Perimeter
                 : shape.Hexes;
@@ -214,7 +212,7 @@ namespace HexLib.Demo.ViewModels
             //TODO: An efficient way of getting edges of a collection of hexes
             foreach(var hex in hexes)
             {
-                foreach (var edge in Layout.GetActualHexEdges(hex))
+                foreach (var edge in Layout.GetHexEdges(hex))
                 {
                     ShapeSelection.Add(edge);
                 }
@@ -234,7 +232,7 @@ namespace HexLib.Demo.ViewModels
 
         public PointD GetHexCentre(PointD screenLoc)
         {
-            return Layout.SnapToHex(screenLoc);
+            return Layout.GetHexLocation(screenLoc);
         }
 
         protected override void HexViewModel_HexLayoutChanged(object? sender,

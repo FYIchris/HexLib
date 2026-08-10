@@ -5,14 +5,46 @@ using System.Text;
 namespace HexLib.Core
 {
     /// <summary>
-    /// A record of variables used in computing hex values that depend on the hex's orientation 
-    /// style.
+    /// A record of variables used in computing hex values that depend on the hex's orientation style.
     /// </summary>
     /// <remarks>
-    /// Used to abstract away setting & retrieving important variables for the 
-    /// <see cref="HexLayout"/> class.
+    /// Used to abstract away setting/retrieving important variables for the <see cref="HexLayout"/> class.
     /// </remarks>
-    public record HexVariables
+    public interface IHexVariables : IHexReadOnlyVariables
+    {
+        /// <summary>Resets the variables according to the style.</summary>
+        /// <param name="style">The hex orientation style to use.</param>
+        void Update(Hex.Style style);
+    }
+
+    public interface IHexReadOnlyVariables
+    {
+        double F0 { get; }
+        double F1 { get; }
+        double F2 { get; }
+        double F3 { get; }
+        double B0 { get; }
+        double B1 { get; }
+        double B2 { get; }
+        double B3 { get; }
+        double TH { get; }
+        double HX { get; }
+        double HY { get; }
+        double BX { get; }
+        double BY { get; }
+        PointD BXY { get; }
+
+        PointD[] CornerOffsets { get; }
+
+        /// <summary>Maps a hex's immediate neighbours to an index.</summary>
+        /// <remarks>
+        /// Indices start from the top-right edge and increase clockwise.
+        /// </remarks>
+        Dictionary<HexCoordinates, int> DirectionIndex { get; }
+    }
+
+    /// <summary>Implementation of IHexVariables.</summary>
+    public record HexVariables : IHexVariables
     {
         private Hex.Style _style;
 
@@ -29,16 +61,10 @@ namespace HexLib.Core
         public double HY { get; private set; }  //Hex height coefficient
         public double BX { get; private set; }  //Bump X
         public double BY { get; private set; }  //Bump Y
-        public PointD BXY { get => new(BX, BY); }
+        public PointD BXY { get; private set; }
 
         public PointD[] CornerOffsets { get; private set; } = [];
 
-        /// <summary>
-        /// Maps a hex's immediate neighbours to an index.
-        /// </summary>
-        /// <remarks>
-        /// Indices start from the top-right edge and increase clockwise
-        /// </remarks>
         public Dictionary<HexCoordinates, int> DirectionIndex { get; private set; } = [];
 
         public HexVariables(Hex.Style style)
@@ -46,10 +72,7 @@ namespace HexLib.Core
             Update(style);
         }
 
-        /// <summary>
-        /// Resets the variables according to the style
-        /// </summary>
-        /// <param name="style">The hex orientation style to use</param>
+        //TODO: This could/should happen automatically. Subscribe to HexLayoutChanged.
         public void Update(Hex.Style style)
         {
             _style = style;
@@ -113,6 +136,7 @@ namespace HexLib.Core
                     BY = 0.0;
                     break;
             }
+            BXY = new(BX, BY);
         }
 
         private PointD[] GetCornerOffsets()
@@ -141,21 +165,21 @@ namespace HexLib.Core
             //{
             //    Hex.Style.FlatTop => new()
             //    {
-            //        { Hex.Directions[0], 0},
-            //        { Hex.Directions[1], 1},
-            //        { Hex.Directions[2], 2},
-            //        { Hex.Directions[3], 3},
-            //        { Hex.Directions[4], 4},
-            //        { Hex.Directions[5], 5},
+            //        { new HexCoordinates(1, -1, 0), 0},
+            //        { new HexCoordinates(1, 0, -1), 1},
+            //        { new HexCoordinates(0, 1, -1), 2},
+            //        { new HexCoordinates(-1, 1, 0), 3},
+            //        { new HexCoordinates(-1, 0, 1), 4},
+            //        { new HexCoordinates(0, -1, 1), 5},
             //    },
             //    Hex.Style.PointyTop => new()
             //    {
-            //        { Hex.Directions[1], 0},
-            //        { Hex.Directions[2], 1},
-            //        { Hex.Directions[3], 2},
-            //        { Hex.Directions[4], 3},
-            //        { Hex.Directions[5], 4},
-            //        { Hex.Directions[0], 5},
+            //        { new HexCoordinates(1, 0, -1), 0},
+            //        { new HexCoordinates(0, 1, -1), 1},
+            //        { new HexCoordinates(-1, 1, 0), 2},
+            //        { new HexCoordinates(-1, 0, 1), 3},
+            //        { new HexCoordinates(0, -1, 1), 4},
+            //        { new HexCoordinates(1, -1, 0), 5},
             //    },
             //    _ => [],
             //};

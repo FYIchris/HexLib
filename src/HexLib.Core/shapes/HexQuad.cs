@@ -18,7 +18,7 @@ namespace HexLib.Core
             if (EndLocation is null) return false;
             var endLoc = (PointD)EndLocation;
 
-            var startHex = _layout.GetActualHex(StartLocation);
+            var startHex = _layout.GetHex(StartLocation);
             var endHex = _layout.GetHexCoordinates(endLoc);
             if (startHex is null) return false;
 

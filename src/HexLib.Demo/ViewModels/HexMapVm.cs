@@ -65,7 +65,7 @@ namespace HexLib.Demo.ViewModels
                 var path = Layout.GetPath(value.Item1, value.Item2);
                 foreach(var hex in path)
                 {
-                    foreach(var edge in Layout.GetActualHexEdges(hex))
+                    foreach(var edge in Layout.GetHexEdges(hex))
                     {
                         PathHexEdges.Add(edge);
                     }
@@ -83,21 +83,20 @@ namespace HexLib.Demo.ViewModels
 
         public HexMapVm()
         {
-            _hexSize = new Point(30, 30);
-            _layoutSize = new Point(635, 385);
-            _origin = new Point(375, 250);
-            var origin = new Point(50, 50);
+            _hexSize = new(30, 30);
+            _layoutSize = new(14, 7);
+            _origin = new(50, 50);
             _flatChecked = true;
             var style = Hex.Style.FlatTop;
 
-            HexLayoutConfig config = new((PointD)_hexSize, (PointD)_layoutSize, Hex.Units.Points, style, (PointD)origin);
+            HexLayoutConfig config = new(style, (PointD)_hexSize, (PointD)_layoutSize, (PointD)_origin);
 
             Layout = new(config);
 
             Layout.Origin = (PointD)_origin;
 
-            _boundaryOrigin = Layout.Boundary.Origin;
-            _boundarySize = Layout.Boundary.Size;
+            //_boundaryOrigin = Layout.Boundary.Origin;
+            //_boundarySize = Layout.Boundary.Size;
 
             Layout.HexLayoutChanged += HexViewModel_HexLayoutChanged;
         }
@@ -144,10 +143,10 @@ namespace HexLib.Demo.ViewModels
             NearestHexEdges = new(edges);
         }
 
-        public void RedrawBoundary(PointD origin, PointD size)
-        {
-            Layout.Boundary = new(origin, size);
-        }
+        //public void RedrawBoundary(PointD origin, PointD size)
+        //{
+        //    Layout.Boundary = new(origin, size);
+        //}
 
         protected override void UpdateCursorSelection()
         {
@@ -177,15 +176,15 @@ namespace HexLib.Demo.ViewModels
                 case HexLayout.ChangeType.HexesRemovedAll:
                     CurrentHexes.Clear();
                     break;
-                case HexLayout.ChangeType.PropertyUpdated:
-                    switch (e.PropertyName)
-                    {
-                        case nameof(HexLayout.Boundary):
-                            BoundarySize = Layout.Boundary.Size;
-                            BoundaryOrigin = Layout.Boundary.Origin;
-                            break;
-                    }
-                    break;
+                //case HexLayout.ChangeType.PropertyUpdated:
+                //    switch (e.PropertyName)
+                //    {
+                //        case nameof(HexLayout.Boundary):
+                //            BoundarySize = Layout.Boundary.Size;
+                //            BoundaryOrigin = Layout.Boundary.Origin;
+                //            break;
+                //    }
+                //    break;
             }
         }
     }

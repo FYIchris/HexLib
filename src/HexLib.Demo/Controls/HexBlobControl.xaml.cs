@@ -32,31 +32,31 @@ namespace HexLib.Demo.Controls
 
         private Rectangle _boundary;
 
-        private HexBlobVm? _viewModel;
+        //private HexBlobVm? _viewModel;
 
         private void Main_Loaded(object sender, RoutedEventArgs e)
         {
-            _viewModel = (HexBlobVm)DataContext;
-            _viewModel.PropertyChanged += Main_PropertyChanged;
+            //_viewModel = (HexBlobVm)DataContext;
+            //_viewModel.PropertyChanged += Main_PropertyChanged;
         }
 
         private void DrawGrid()
         {
             UpdateLayer.Children.Clear();
             StaticLayer.Children.Clear();
-            foreach (var edge in _viewModel.HexEdges)
-            {
-                Line line = new()
-                {
-                    Stroke = new SolidColorBrush(Colors.Black),
-                    X1 = edge.A.X,
-                    Y1 = edge.A.Y,
-                    X2 = edge.B.X,
-                    Y2 = edge.B.Y,
-                    StrokeThickness = 0.5
-                };
-                StaticLayer.Children.Add(line);
-            }
+            //foreach (var edge in _viewModel.HexEdges)
+            //{
+            //    Line line = new()
+            //    {
+            //        Stroke = new SolidColorBrush(Colors.Black),
+            //        X1 = edge.A.X,
+            //        Y1 = edge.A.Y,
+            //        X2 = edge.B.X,
+            //        Y2 = edge.B.Y,
+            //        StrokeThickness = 0.5
+            //    };
+            //    StaticLayer.Children.Add(line);
+            //}
             if (_displayCoords)
             {
                 RemoveCoords();
@@ -69,28 +69,28 @@ namespace HexLib.Demo.Controls
         {
             UpdateLayer.Children.Clear();
             DrawHighlightedHexes();
-            if (_displayBoundary)
-            {
-                DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
-            }
+            //if (_displayBoundary)
+            //{
+            //    DrawBoundary(_viewModel.BoundaryOrigin, _viewModel.BoundarySize);
+            //}
         }
 
         private void DrawHighlightedHexes()
         {
-            var highlightEdges = _viewModel.CursorSelection;
-            foreach (var edge in highlightEdges)
-            {
-                Line line = new()
-                {
-                    Stroke = new SolidColorBrush(Colors.Red),
-                    X1 = edge.A.X,
-                    Y1 = edge.A.Y,
-                    X2 = edge.B.X,
-                    Y2 = edge.B.Y,
-                    StrokeThickness = 0.5
-                };
-                UpdateLayer.Children.Add(line);
-            }
+            //var highlightEdges = _viewModel.CursorSelection;
+            //foreach (var edge in highlightEdges)
+            //{
+            //    Line line = new()
+            //    {
+            //        Stroke = new SolidColorBrush(Colors.Red),
+            //        X1 = edge.A.X,
+            //        Y1 = edge.A.Y,
+            //        X2 = edge.B.X,
+            //        Y2 = edge.B.Y,
+            //        StrokeThickness = 0.5
+            //    };
+            //    UpdateLayer.Children.Add(line);
+            //}
             if (_displayCoords) DisplayCoords();
         }
 
@@ -110,17 +110,17 @@ namespace HexLib.Demo.Controls
 
         private void DisplayCoords()
         {
-            foreach (var hex in _viewModel.Hexes)
-            {
-                var txt = new TextBlock() { Text = $"q{hex.Q} r{hex.R} s{hex.S}" };
-                UpdateLayer.Children.Add(txt);
-                var loc = _viewModel.GetScreenCoordinates(hex.Coordinates);
-                var length = txt.Text.Length * 5;
-                Canvas.SetLeft(txt, loc.Item1 - (length / 2));
-                Canvas.SetTop(txt, loc.Item2 - 10);
-                _coordinateDisplays.Add(txt);
-                txt.IsHitTestVisible = false;
-            }
+            //foreach (var hex in _viewModel.Hexes)
+            //{
+            //    var txt = new TextBlock() { Text = $"q{hex.Q} r{hex.R} s{hex.S}" };
+            //    UpdateLayer.Children.Add(txt);
+            //    var loc = _viewModel.GetScreenCoordinates(hex.Coordinates);
+            //    var length = txt.Text.Length * 5;
+            //    Canvas.SetLeft(txt, loc.Item1 - (length / 2));
+            //    Canvas.SetTop(txt, loc.Item2 - 10);
+            //    _coordinateDisplays.Add(txt);
+            //    txt.IsHitTestVisible = false;
+            //}
         }
 
         private void HideCoords(object sender, RoutedEventArgs e)
@@ -153,7 +153,7 @@ namespace HexLib.Demo.Controls
         {
             HelpText.Text = string.Empty;
             Mouse.OverrideCursor = Cursors.Arrow;
-            _viewModel.HighlightedHex = null;
+            //_viewModel.HighlightedHex = null;
             _hideCursorSelection = true;
         }
 
@@ -171,17 +171,17 @@ namespace HexLib.Demo.Controls
 
             UpdateCursorSelection(e.GetPosition(StaticLayer));
 
-            if (_viewModel.ContainsHighlightedHex)
-            {
-                Mouse.OverrideCursor = Cursors.Hand;
-                if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
-                {
-                    _viewModel.RemoveHex();
-                    _dragging = true;
-                    DragDrop.DoDragDrop(StaticLayer, () => _viewModel.AddHex(), DragDropEffects.Copy);
-                }
-            }
-            else Mouse.OverrideCursor = Cursors.Arrow;
+            //if (_viewModel.ContainsHighlightedHex)
+            //{
+            //    Mouse.OverrideCursor = Cursors.Hand;
+            //    if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
+            //    {
+            //        _viewModel.RemoveHex();
+            //        _dragging = true;
+            //        DragDrop.DoDragDrop(StaticLayer, () => _viewModel.AddHex(), DragDropEffects.Copy);
+            //    }
+            //}
+            //else Mouse.OverrideCursor = Cursors.Arrow;
         }
 
         private Rectangle GetBoundaryRect(PointD size)
@@ -202,18 +202,18 @@ namespace HexLib.Demo.Controls
             if (_hideCursorSelection) return;
             //await Task.Delay(50);
             //if (_hideCursorSelection) return;
-            _viewModel.UpdateCursorSelection(loc.X, loc.Y);
+            //_viewModel.UpdateCursorSelection(loc.X, loc.Y);
         }
 
         private void StaticLayer_DragOver(object sender, DragEventArgs e)
         {
             UpdateCursorSelection(e.GetPosition(StaticLayer));
             if (!_dragging) return;
-            if (_viewModel.ContainsHighlightedHex)
-            {
-                e.Effects = DragDropEffects.None;
-                Mouse.OverrideCursor = Cursors.No;
-            }
+            //if (_viewModel.ContainsHighlightedHex)
+            //{
+            //    e.Effects = DragDropEffects.None;
+            //    Mouse.OverrideCursor = Cursors.No;
+            //}
             else e.Effects |= DragDropEffects.Copy;
             e.Handled = true;
         }
@@ -243,7 +243,7 @@ namespace HexLib.Demo.Controls
             if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
             {
                 _dragging = true;
-                DragDrop.DoDragDrop(AddHexButton, () => _viewModel.AddHex(), DragDropEffects.Copy);
+                //DragDrop.DoDragDrop(AddHexButton, () => _viewModel.AddHex(), DragDropEffects.Copy);
             }
         }
 

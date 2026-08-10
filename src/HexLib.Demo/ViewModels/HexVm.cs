@@ -201,7 +201,7 @@ namespace HexLib.Demo.ViewModels
             }
             else
             {
-                var edges = Layout.GetActualHexEdges(HighlightedHex);
+                var edges = Layout.GetHexEdges(HighlightedHex);
                 CursorSelection = new(edges);
             }
         }

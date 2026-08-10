@@ -22,11 +22,11 @@
             </Border>
         </TabItem>
 
-        <TabItem Header="HexBlob">
-            <Border ClipToBounds="True">
-                <controls:HexBlobControl DataContext="{Binding HexBlobVm}"/>
-            </Border>
-        </TabItem>
+        <!--<TabItem Header="HexBlob">                                          -->
+        <!--    <Border ClipToBounds="True">                                    -->
+        <!--        <controls:HexBlobControl DataContext="{Binding HexBlobVm}"/>-->
+        <!--    </Border>                                                       -->
+        <!--</TabItem>                                                          -->
 
     </TabControl>
     

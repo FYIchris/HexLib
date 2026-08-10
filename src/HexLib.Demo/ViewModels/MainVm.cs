@@ -9,6 +9,6 @@ namespace HexLib.Demo.ViewModels
     {
         public HexGridVm HexGridVm { get; } = new();
         public HexMapVm HexMapVm { get; } = new();
-        public HexBlobVm HexBlobVm { get; } = new();
+        //public HexBlobVm HexBlobVm { get; } = new();
     }
 }

@@ -14,7 +14,9 @@ namespace HexLib.Core
         int R { get; }
         int S { get; }
         HexCoordinates Coordinates { get; }
+        int AbsoluteDistance { get; }
         List<int> GetCoordinates();
+        int DistanceFrom(IHexCoordinates other);
 
         #region arithmatic
         static HexCoordinates Add(IHexCoordinates left, IHexCoordinates right)
@@ -139,6 +141,11 @@ namespace HexLib.Core
         public bool IsNeighbour(IHexCoordinates hc)
         {
             return Hex.Directions.Contains(hc.Coordinates - this);
+        }
+
+        public int DistanceFrom(IHexCoordinates other)
+        {
+            return (this - other.Coordinates).AbsoluteDistance;
         }
 
         public override string ToString() => $"Hex coordinates q{Q} r{R} s{S}";

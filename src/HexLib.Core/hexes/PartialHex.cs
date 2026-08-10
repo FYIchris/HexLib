@@ -24,6 +24,8 @@ namespace HexLib.Core
 
         public HexCoordinates Coordinates { get; }
 
+        public int AbsoluteDistance => Coordinates.AbsoluteDistance;
+
         //Constructors ============================================================================
         #region ctors
 
@@ -43,6 +45,11 @@ namespace HexLib.Core
         #region instance methods
 
         public List<int> GetCoordinates() => [Coordinates.Q, Coordinates.R, Coordinates.S];
+
+        public int DistanceFrom(IHexCoordinates other)
+        {
+            return (Coordinates - other.Coordinates).AbsoluteDistance;
+        }
 
         /// <summary>
         /// 'Rounds' the <c>PartialHex</c> to the nearest whole.
@@ -69,13 +76,7 @@ namespace HexLib.Core
         /// <returns>
         /// A new instance of <c>PartialHex</c> at the specified ratio of distance apart.
         /// </returns>
-        public PartialHex Lerp(PartialHex other, double distance)
-        {
-            return new(Lerp(Qp, other.Qp, distance),
-                       Lerp(Rp, other.Rp, distance),
-                       Lerp(Sp, other.Sp, distance));
-        }
-        protected double Lerp(double a, double b, double dist) => a * (1 - dist) + b * dist;
+        public PartialHex Lerp(PartialHex other, double distance) => HexGeometry.HexLerp(this, other, distance);        
         #endregion instance methods
 
         //IEquatable ==============================================================================

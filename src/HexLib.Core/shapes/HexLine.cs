@@ -21,8 +21,8 @@ namespace HexLib.Core
             //Check shape is valid
             if (EndLocation is null) return false;
 
-            var startHex = _layout.GetActualHex(StartLocation);
-            var endHex = _layout.GetActualHex((PointD)EndLocation);
+            var startHex = _layout.GetHex(StartLocation);
+            var endHex = _layout.GetHex((PointD)EndLocation);
 
             //Get co-ordinates if either is null
             startHex ??= new(_layout.GetHexCoordinates(StartLocation));
@@ -39,7 +39,7 @@ namespace HexLib.Core
             StartHex = startHex.Coordinates; EndHex = endHex.Coordinates;
 
             //Add hexes to collection
-            AddHexes(startHex.DrawLine(endHex), _layout);
+            AddHexes(HexGeometry.DrawHexLine(startHex, endHex), _layout);
 
             return true;
         }
@@ -48,8 +48,7 @@ namespace HexLib.Core
         {
             foreach (var c in coords)
             {
-                var hex = _layout.GetActualHex(c);
-                if (hex is not null)
+                if (_layout.TryGetHex(c, out var hex))
                 {
                     _hexes.Add(hex);
                 }

@@ -14,8 +14,8 @@ namespace HexLib.Core
     /// </remarks>androi
     public class HexMap(HexLayoutConfig config) : HexLayout(config)
     {
-        public override bool SnapBoundarySize { get => false; }
-        public override bool EnforceBoundary { get => true; }
+        //public override bool SnapBoundarySize { get => false; }
+        //public override bool EnforceBoundary { get => true; }
 
         /// <summary>
         /// Places a <see cref="Hex"/> on the layout and triggers the <c>HexLayoutChanged</c> 
@@ -39,7 +39,7 @@ namespace HexLib.Core
         /// </returns>
         public bool ToggleHex(IHexCoordinates hex)
         {
-            if (!WithinBounds(hex)) return false;
+            //if (!WithinBounds(hex)) return false;
 
             if (ContainsHex(hex))
             {
@@ -79,8 +79,7 @@ namespace HexLib.Core
 
         private bool AddHexToMap(Hex hex, bool triggerUpdate)
         {
-            if (!WithinBounds(hex)) return false;
-            AddHexToLayout(hex, triggerUpdate, false);
+            AddHexToLayout(hex, triggerUpdate);
             return true;
         }
 

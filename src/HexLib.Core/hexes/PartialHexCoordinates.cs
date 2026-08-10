@@ -23,6 +23,8 @@ namespace HexLib.Core
 
         public HexCoordinates Coordinates { get; }
 
+        public int AbsoluteDistance => Coordinates.AbsoluteDistance;
+
         //Constructors ============================================================================
         #region ctors
         public PartialHexCoordinates(double q, double r, double s)
@@ -34,6 +36,11 @@ namespace HexLib.Core
                 Sp = s;
             }
             Coordinates = Round();
+        }
+
+        public int DistanceFrom(IHexCoordinates other)
+        {
+            return (Coordinates - other.Coordinates).AbsoluteDistance;
         }
 
         public PartialHexCoordinates((double, double, double) qrs) : this(qrs.Item1, 
